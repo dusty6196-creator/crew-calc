@@ -597,6 +597,223 @@
       margin-top: 10px;
       line-height: 1.4;
     }
+
+    /* NFA Preset Vent Sections */
+    .vent-section {
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .vent-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .vent-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .btn-add-row {
+      appearance: none;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .vent-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vent-row {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vent-row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vent-row-top select {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 32px 10px 10px;
+      font-size: 14px;
+      background-color: var(--card);
+    }
+
+    .btn-remove-row {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      width: 38px;
+      height: 44px;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vent-row-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .stepper button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      width: 38px;
+      height: 40px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper button:active {
+      background: var(--card-elevated);
+    }
+
+    .stepper input {
+      width: 44px;
+      min-height: 40px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      text-align: center;
+      padding: 0 4px;
+      font-size: 15px;
+    }
+
+    .stepper input:focus {
+      box-shadow: none;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .inline-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .inline-input-group input {
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: var(--card);
+      min-width: 0;
+    }
+
+    .inline-input-group .unit-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .wh-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .wh-grid input[type="number"] {
+      min-height: 40px;
+      padding: 8px 8px;
+      font-size: 14px;
+      background: var(--card);
+    }
+
+    .row-nfa-out {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .section-subtotal {
+      margin-top: 8px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-subtotal span {
+      color: var(--text);
+    }
+
+    .auto-status-line {
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+
+    .field-grid-aligned {
+      align-items: end;
+    }
+
+    .field-grid-aligned label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -709,52 +926,58 @@
     <section id="panelNfa" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnNfa">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Attic &amp; Existing Vents</h2>
+          <h2 class="card-title">Attic &amp; Existing Vents (sq ft NFA)</h2>
         </div>
 
-        <div class="field-grid">
+        <div class="field-grid field-grid-aligned">
           <div class="field">
-            <label for="atticArea">Attic Floor Area (sq ft)</label>
+            <label for="atticArea">Attic Area (sq ft)</label>
             <input id="atticArea" type="number" inputmode="decimal" min="0" step="any" value="1200">
           </div>
 
           <div class="field">
-            <label for="newVentNfa">New Vent NFA Each (sq in)</label>
-            <input id="newVentNfa" type="number" inputmode="decimal" min="1" step="any" value="50">
+            <label for="newVentNfa">New Vent (sq ft ea)</label>
+            <input id="newVentNfa" type="number" inputmode="decimal" min="0.01" step="0.01" value="0.35">
           </div>
 
           <div class="field full">
             <label for="codeRatio">Code Ratio</label>
             <select id="codeRatio">
-              <option value="auto">Auto (1:300 if both low &amp; high exist, else 1:150)</option>
+              <option value="auto">Auto (1:300 balanced, else 1:150)</option>
               <option value="300">Force 1:300 (Balanced 50/50)</option>
-              <option value="150">Force 1:150 (All High or All Low)</option>
+              <option value="150">Force 1:150 (All High or Low)</option>
             </select>
           </div>
+        </div>
 
-          <div class="field full">
-            <label for="gableRole">Gable Vent Role</label>
-            <select id="gableRole">
-              <option value="none">None (Ignore gable vents)</option>
-              <option value="low">Acts as LOW (paired w/ roof/ridge vents)</option>
-              <option value="high">Acts as HIGH (paired w/ soffit vents)</option>
-            </select>
+        <!-- Existing Low / Intake -->
+        <div class="vent-section">
+          <div class="vent-section-head">
+            <h3 class="vent-section-title">Existing Low / Intake (Soffit)</h3>
+            <button id="addLowBtn" class="btn-add-row" type="button">+ Add</button>
           </div>
+          <div id="lowRows" class="vent-rows"></div>
+          <div class="section-subtotal">Subtotal: <span id="subLowVal">0.00 sq ft</span> NFA</div>
+        </div>
 
-          <div class="field">
-            <label for="existingLow">Existing Low / Intake (sq in)</label>
-            <input id="existingLow" type="number" inputmode="decimal" min="0" step="any" value="0">
+        <!-- Existing High / Exhaust -->
+        <div class="vent-section">
+          <div class="vent-section-head">
+            <h3 class="vent-section-title">Existing High / Exhaust (Roof)</h3>
+            <button id="addHighBtn" class="btn-add-row" type="button">+ Add</button>
           </div>
+          <div id="highRows" class="vent-rows"></div>
+          <div class="section-subtotal">Subtotal: <span id="subHighVal">0.00 sq ft</span> NFA</div>
+        </div>
 
-          <div class="field">
-            <label for="existingHigh">Existing High / Exhaust (sq in)</label>
-            <input id="existingHigh" type="number" inputmode="decimal" min="0" step="any" value="0">
+        <!-- Existing Gable Vents -->
+        <div class="vent-section">
+          <div class="vent-section-head">
+            <h3 class="vent-section-title">Existing Gable Vents</h3>
+            <button id="addGableBtn" class="btn-add-row" type="button">+ Add</button>
           </div>
-
-          <div class="field full">
-            <label for="existingGable">Existing Gable NFA (sq in)</label>
-            <input id="existingGable" type="number" inputmode="decimal" min="0" step="any" value="0">
-          </div>
+          <div id="gableRows" class="vent-rows"></div>
+          <div class="section-subtotal">Subtotal: <span id="subGableVal">0.00 sq ft</span> NFA</div>
         </div>
       </div>
 
@@ -764,33 +987,39 @@
           <span id="appliedRuleBadge" class="sensor-badge live">1:150</span>
         </div>
 
+        <div id="autoStatusLine" class="auto-status-line">Auto 1:150 — No existing vents entered</div>
+
         <div class="stat-row">
           <span class="k">Applied Rule</span>
           <span id="outRule" class="v">1:150</span>
         </div>
         <div class="stat-row">
           <span class="k">Total Required NFA</span>
-          <span id="outTotalReq" class="v">1,152 sq in</span>
+          <span id="outTotalReq" class="v">8.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Target Intake (Low)</span>
-          <span id="outTargetLow" class="v">576 sq in</span>
+          <span id="outTargetLow" class="v">4.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Target Exhaust (High)</span>
-          <span id="outTargetHigh" class="v">576 sq in</span>
+          <span id="outTargetHigh" class="v">4.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Total Existing NFA</span>
-          <span id="outExisting" class="v">0 sq in</span>
+          <span id="outExisting" class="v">0.00 sq ft</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Code Status (0.09 tol.)</span>
+          <span id="outCodeStatus" class="v status-short">+8.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Intake Needed</span>
-          <span id="outLowNeeded" class="v status-short">+576 sq in</span>
+          <span id="outLowNeeded" class="v status-short">+4.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Exhaust Needed</span>
-          <span id="outHighNeeded" class="v status-short">+576 sq in</span>
+          <span id="outHighNeeded" class="v status-short">+4.00 sq ft</span>
         </div>
 
         <div class="install-summary">
@@ -832,15 +1061,19 @@
       const dismissBannerBtn = document.getElementById('dismissBannerBtn');
       const BANNER_KEY = 'crewCalcInstallBannerDismissed';
 
-      function shouldShowInstallBanner() {
+      function isIOSSafari() {
         const ua = navigator.userAgent || '';
         const isIOS = /iphone|ipad|ipod/i.test(ua) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+        const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios|brave/i.test(ua);
+        return isIOS && isSafari;
+      }
+
+      function shouldShowInstallBanner() {
         const isStandalone = window.navigator.standalone === true ||
           window.matchMedia('(display-mode: standalone)').matches;
         const dismissed = localStorage.getItem(BANNER_KEY) === '1';
-        return isIOS && isSafari && !isStandalone && !dismissed;
+        return isIOSSafari() && !isStandalone && !dismissed;
       }
 
       if (shouldShowInstallBanner()) {
@@ -886,10 +1119,60 @@
       const levelBubble = document.getElementById('levelBubble');
 
       let sensorActive = false;
+      let listenerAttached = false;
       let frozen = false;
       let axis = 'beta';
       let smoothedAngle = null;
       let hasReceivedReading = false;
+      let fallbackTimer = null;
+
+      function getSensorBlockedMessage(reason) {
+        if (isIOSSafari()) {
+          if (reason === 'denied') {
+            return 'Motion permission denied. Allow access in Settings > Safari > Motion & Orientation Access, then tap Enable Sensor again.';
+          }
+          if (reason === 'error') {
+            return 'Could not request sensor permission. Ensure you are on HTTPS and allow access in Settings > Safari > Motion & Orientation Access.';
+          }
+          return 'No motion data received. Check Settings > Safari > Motion & Orientation Access, then tap Enable Sensor again.';
+        }
+        return 'Motion sensor blocked or unavailable. Check browser Site Settings > Motion sensors (and Brave Shields if enabled), then tap Enable Sensor again.';
+      }
+
+      function clearFallbackTimer() {
+        if (fallbackTimer !== null) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
+      function setSensorLiveUI() {
+        sensorActive = true;
+        frozen = false;
+        sensorBadge.textContent = 'Live';
+        sensorBadge.className = 'sensor-badge live';
+        enableSensorBtn.textContent = 'Sensor Active';
+        enableSensorBtn.disabled = true;
+        freezeBtn.disabled = false;
+        freezeBtn.textContent = 'Freeze';
+        freezeBtn.classList.remove('frozen');
+        sensorMsg.classList.remove('error');
+        sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+      }
+
+      function setSensorErrorUI(message) {
+        sensorActive = false;
+        frozen = false;
+        sensorBadge.textContent = 'Blocked';
+        sensorBadge.className = 'sensor-badge frozen';
+        enableSensorBtn.textContent = 'Enable Sensor';
+        enableSensorBtn.disabled = false;
+        freezeBtn.disabled = true;
+        freezeBtn.textContent = 'Freeze';
+        freezeBtn.classList.remove('frozen');
+        sensorMsg.classList.add('error');
+        sensorMsg.textContent = message;
+      }
 
       function setAxis(nextAxis) {
         axis = nextAxis;
@@ -926,11 +1209,20 @@
       }
 
       function handleOrientation(event) {
+        const hasBeta = typeof event.beta === 'number' && !Number.isNaN(event.beta);
+        const hasGamma = typeof event.gamma === 'number' && !Number.isNaN(event.gamma);
+        if (!hasBeta && !hasGamma) return;
+
+        if (!hasReceivedReading) {
+          hasReceivedReading = true;
+          clearFallbackTimer();
+          setSensorLiveUI();
+        }
+
         if (frozen) return;
         const raw = axis === 'beta' ? event.beta : event.gamma;
-        if (raw === null || raw === undefined || Number.isNaN(raw)) return;
+        if (typeof raw !== 'number' || Number.isNaN(raw)) return;
 
-        hasReceivedReading = true;
         if (smoothedAngle === null) {
           smoothedAngle = raw;
         } else {
@@ -941,47 +1233,53 @@
       }
 
       function startListening() {
-        if (sensorActive) return;
+        clearFallbackTimer();
+        hasReceivedReading = false;
+        smoothedAngle = null;
+
+        if (listenerAttached) {
+          window.removeEventListener('deviceorientation', handleOrientation, true);
+        }
         window.addEventListener('deviceorientation', handleOrientation, true);
+        listenerAttached = true;
+
         sensorActive = true;
         frozen = false;
-        sensorBadge.textContent = 'Live';
-        sensorBadge.className = 'sensor-badge live';
+        sensorBadge.textContent = 'Waiting';
+        sensorBadge.className = 'sensor-badge';
         enableSensorBtn.textContent = 'Sensor Active';
         enableSensorBtn.disabled = true;
-        freezeBtn.disabled = false;
+        freezeBtn.disabled = true;
         freezeBtn.textContent = 'Freeze';
         freezeBtn.classList.remove('frozen');
         sensorMsg.classList.remove('error');
-        sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+        sensorMsg.textContent = 'Waiting for motion sensor readings…';
 
-        // Warn gently if desktop or device sends no events after 1.5s
-        setTimeout(() => {
-          if (sensorActive && !hasReceivedReading) {
-            sensorMsg.textContent = 'No orientation data detected. Open on an iPhone/mobile device with motion access.';
+        // Fallback check: if no valid beta/gamma arrives within 1.8s, show browser-appropriate help
+        fallbackTimer = setTimeout(() => {
+          fallbackTimer = null;
+          if (!hasReceivedReading) {
+            setSensorErrorUI(getSensorBlockedMessage('no-data'));
           }
-        }, 1500);
+        }, 1800);
       }
 
       enableSensorBtn.addEventListener('click', async () => {
-        if (typeof window.DeviceOrientationEvent === 'undefined') {
-          sensorMsg.classList.add('error');
-          sensorMsg.textContent = 'Device orientation sensor is not supported in this browser.';
+        if (typeof DeviceOrientationEvent === 'undefined') {
+          setSensorErrorUI(getSensorBlockedMessage('no-data'));
           return;
         }
 
-        if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
           try {
-            const response = await window.DeviceOrientationEvent.requestPermission();
+            const response = await DeviceOrientationEvent.requestPermission();
             if (response === 'granted') {
               startListening();
             } else {
-              sensorMsg.classList.add('error');
-              sensorMsg.textContent = 'Motion permission denied. Allow Motion & Orientation Access in Safari settings.';
+              setSensorErrorUI(getSensorBlockedMessage('denied'));
             }
           } catch (err) {
-            sensorMsg.classList.add('error');
-            sensorMsg.textContent = 'Could not request sensor permission. Ensure you are on HTTPS.';
+            setSensorErrorUI(getSensorBlockedMessage('error'));
           }
         } else {
           startListening();
@@ -1042,114 +1340,458 @@
       runInput.addEventListener('input', updateSlopeCalc);
       updateSlopeCalc();
 
-      // --- 6. NFA Vent Calc ---
+      // --- 6. NFA Vent Calc (sq ft NFA, Presets, Auto Gable Pairing) ---
+      const TOLERANCE_SQFT = 0.09;
+
+      const VENT_PRESETS = {
+        low: [
+          { id: 'none', label: 'None (0.00)', type: 'none', factor: 0 },
+          { id: 'drip_edge', label: 'Drip Edge (0.06/lf)', type: 'lf', factor: 0.06 },
+          { id: 'cont_soffit', label: 'Cont Soffit (0.12/lf)', type: 'lf', factor: 0.12 },
+          { id: '4x16', label: '4×16" (0.22)', type: 'qty', factor: 0.22 },
+          { id: '6x16', label: '6×16" (0.33)', type: 'qty', factor: 0.33 },
+          { id: 'custom_wh', label: 'Custom W×H (in)', type: 'wh', factor: 0 },
+          { id: 'custom_sqft', label: 'Custom sq ft', type: 'sqft', factor: 0 }
+        ],
+        high: [
+          { id: 'none', label: 'None (0.00)', type: 'none', factor: 0 },
+          { id: 'roof_8', label: '8" Roof (0.35)', type: 'qty', factor: 0.35 },
+          { id: 'roof_12', label: '12" Roof (1.00)', type: 'qty', factor: 1.00 },
+          { id: 'turbine', label: 'Turbine (4.00)', type: 'qty', factor: 4.00 },
+          { id: 'ridge', label: 'Ridge Vent (0.13/lf)', type: 'lf', factor: 0.13 },
+          { id: 'mech_fan', label: 'Mech Fan (0.09)', type: 'qty', factor: 0.09 },
+          { id: 'custom_wh', label: 'Custom W×H (in)', type: 'wh', factor: 0 },
+          { id: 'custom_sqft', label: 'Custom sq ft', type: 'sqft', factor: 0 }
+        ],
+        gable: [
+          { id: 'none', label: 'None (0.00)', type: 'none', factor: 0 },
+          { id: '12x12', label: '12×12" (0.50)', type: 'qty', factor: 0.50 },
+          { id: '12x18', label: '12×18" (0.75)', type: 'qty', factor: 0.75 },
+          { id: '18x24', label: '18×24" (1.50)', type: 'qty', factor: 1.50 },
+          { id: 'triangle', label: 'Triangle (0.50)', type: 'qty', factor: 0.50 },
+          { id: 'custom_wh', label: 'Custom W×H (in)', type: 'wh', factor: 0 },
+          { id: 'custom_sqft', label: 'Custom sq ft', type: 'sqft', factor: 0 }
+        ]
+      };
+
+      const ventState = {
+        low: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }],
+        high: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }],
+        gable: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }]
+      };
+
       const atticArea = document.getElementById('atticArea');
       const newVentNfa = document.getElementById('newVentNfa');
       const codeRatio = document.getElementById('codeRatio');
-      const gableRole = document.getElementById('gableRole');
-      const existingLow = document.getElementById('existingLow');
-      const existingHigh = document.getElementById('existingHigh');
-      const existingGable = document.getElementById('existingGable');
+
+      const lowRowsEl = document.getElementById('lowRows');
+      const highRowsEl = document.getElementById('highRows');
+      const gableRowsEl = document.getElementById('gableRows');
+      const subLowVal = document.getElementById('subLowVal');
+      const subHighVal = document.getElementById('subHighVal');
+      const subGableVal = document.getElementById('subGableVal');
 
       const appliedRuleBadge = document.getElementById('appliedRuleBadge');
+      const autoStatusLine = document.getElementById('autoStatusLine');
       const outRule = document.getElementById('outRule');
       const outTotalReq = document.getElementById('outTotalReq');
       const outTargetLow = document.getElementById('outTargetLow');
       const outTargetHigh = document.getElementById('outTargetHigh');
       const outExisting = document.getElementById('outExisting');
+      const outCodeStatus = document.getElementById('outCodeStatus');
       const outLowNeeded = document.getElementById('outLowNeeded');
       const outHighNeeded = document.getElementById('outHighNeeded');
       const outVentsCount = document.getElementById('outVentsCount');
       const nfaRuleNote = document.getElementById('nfaRuleNote');
 
-      function numVal(el) {
-        const v = parseFloat(el.value);
-        return Number.isNaN(v) || v < 0 ? 0 : v;
+      function toNonNeg(v) {
+        const n = parseFloat(v);
+        return Number.isNaN(n) || n < 0 ? 0 : n;
       }
 
-      function fmt(n) {
-        return Math.round(n).toLocaleString('en-US');
+      function numVal(el) {
+        return toNonNeg(el.value);
+      }
+
+      function fmtSqFt(n) {
+        return n.toFixed(2) + ' sq ft';
+      }
+
+      function getPreset(group, id) {
+        return VENT_PRESETS[group].find((p) => p.id === id) || VENT_PRESETS[group][0];
+      }
+
+      function calcRowNfa(group, row) {
+        const preset = getPreset(group, row.preset);
+        if (preset.type === 'none') return 0;
+        if (preset.type === 'qty') return toNonNeg(row.qty) * preset.factor;
+        if (preset.type === 'lf') return toNonNeg(row.lf) * preset.factor;
+        if (preset.type === 'wh') {
+          const w = toNonNeg(row.w);
+          const h = toNonNeg(row.h);
+          return ((w * h) / 144 / 2) * toNonNeg(row.qty);
+        }
+        if (preset.type === 'sqft') return toNonNeg(row.sqft);
+        return 0;
+      }
+
+      function createStepper(row, onChange) {
+        const wrap = document.createElement('div');
+        wrap.className = 'stepper';
+
+        const minus = document.createElement('button');
+        minus.type = 'button';
+        minus.textContent = '−';
+        minus.setAttribute('aria-label', 'Decrease quantity');
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.inputMode = 'numeric';
+        input.min = '0';
+        input.step = '1';
+        input.value = String(row.qty);
+
+        const plus = document.createElement('button');
+        plus.type = 'button';
+        plus.textContent = '+';
+        plus.setAttribute('aria-label', 'Increase quantity');
+
+        minus.addEventListener('click', () => {
+          row.qty = Math.max(0, toNonNeg(row.qty) - 1);
+          input.value = String(row.qty);
+          onChange();
+        });
+
+        plus.addEventListener('click', () => {
+          row.qty = toNonNeg(row.qty) + 1;
+          input.value = String(row.qty);
+          onChange();
+        });
+
+        input.addEventListener('input', () => {
+          row.qty = toNonNeg(input.value);
+          onChange();
+        });
+
+        wrap.appendChild(minus);
+        wrap.appendChild(input);
+        wrap.appendChild(plus);
+        return wrap;
+      }
+
+      function renderGroupRows(group, container) {
+        container.innerHTML = '';
+        const rows = ventState[group];
+
+        rows.forEach((row, idx) => {
+          const preset = getPreset(group, row.preset);
+          const rowEl = document.createElement('div');
+          rowEl.className = 'vent-row';
+
+          // Top row: preset selector + optional remove button
+          const topEl = document.createElement('div');
+          topEl.className = 'vent-row-top';
+
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', group + ' vent preset');
+          VENT_PRESETS[group].forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.label;
+            if (p.id === row.preset) opt.selected = true;
+            select.appendChild(opt);
+          });
+
+          select.addEventListener('change', () => {
+            row.preset = select.value;
+            const nextPreset = getPreset(group, row.preset);
+            if ((nextPreset.type === 'qty' || nextPreset.type === 'wh') && toNonNeg(row.qty) === 0) {
+              row.qty = 1;
+            }
+            renderGroupRows(group, container);
+            updateNfaCalc();
+          });
+
+          topEl.appendChild(select);
+
+          if (rows.length > 1) {
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'btn-remove-row';
+            rmBtn.textContent = '×';
+            rmBtn.setAttribute('aria-label', 'Remove vent row');
+            rmBtn.addEventListener('click', () => {
+              rows.splice(idx, 1);
+              renderGroupRows(group, container);
+              updateNfaCalc();
+            });
+            topEl.appendChild(rmBtn);
+          }
+
+          rowEl.appendChild(topEl);
+
+          // Second row: preset-specific controls + live row NFA readout
+          if (preset.type !== 'none') {
+            const ctrlEl = document.createElement('div');
+            ctrlEl.className = 'vent-row-controls';
+
+            const outSpan = document.createElement('span');
+            outSpan.className = 'row-nfa-out';
+            const refreshRowOut = () => {
+              outSpan.textContent = '= ' + calcRowNfa(group, row).toFixed(2) + ' sq ft';
+              updateNfaCalc();
+            };
+
+            if (preset.type === 'qty') {
+              ctrlEl.appendChild(createStepper(row, refreshRowOut));
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'lf') {
+              const grp = document.createElement('div');
+              grp.className = 'inline-input-group';
+              const inp = document.createElement('input');
+              inp.type = 'number';
+              inp.inputMode = 'decimal';
+              inp.min = '0';
+              inp.step = 'any';
+              inp.placeholder = 'Linear ft';
+              inp.value = row.lf;
+              inp.addEventListener('input', () => {
+                row.lf = inp.value;
+                refreshRowOut();
+              });
+              const unit = document.createElement('span');
+              unit.className = 'unit-lbl';
+              unit.textContent = 'lin ft';
+              grp.appendChild(inp);
+              grp.appendChild(unit);
+              ctrlEl.appendChild(grp);
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'wh') {
+              const whWrap = document.createElement('div');
+              whWrap.className = 'wh-grid';
+
+              const wInp = document.createElement('input');
+              wInp.type = 'number';
+              wInp.inputMode = 'decimal';
+              wInp.min = '0';
+              wInp.step = 'any';
+              wInp.placeholder = 'W (in)';
+              wInp.value = row.w;
+              wInp.addEventListener('input', () => {
+                row.w = wInp.value;
+                refreshRowOut();
+              });
+
+              const hInp = document.createElement('input');
+              hInp.type = 'number';
+              hInp.inputMode = 'decimal';
+              hInp.min = '0';
+              hInp.step = 'any';
+              hInp.placeholder = 'H (in)';
+              hInp.value = row.h;
+              hInp.addEventListener('input', () => {
+                row.h = hInp.value;
+                refreshRowOut();
+              });
+
+              whWrap.appendChild(wInp);
+              whWrap.appendChild(hInp);
+              whWrap.appendChild(createStepper(row, refreshRowOut));
+              ctrlEl.appendChild(whWrap);
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'sqft') {
+              const grp = document.createElement('div');
+              grp.className = 'inline-input-group';
+              const inp = document.createElement('input');
+              inp.type = 'number';
+              inp.inputMode = 'decimal';
+              inp.min = '0';
+              inp.step = '0.01';
+              inp.placeholder = 'Exact NFA';
+              inp.value = row.sqft;
+              inp.addEventListener('input', () => {
+                row.sqft = inp.value;
+                refreshRowOut();
+              });
+              const unit = document.createElement('span');
+              unit.className = 'unit-lbl';
+              unit.textContent = 'sq ft';
+              grp.appendChild(inp);
+              grp.appendChild(unit);
+              ctrlEl.appendChild(grp);
+              ctrlEl.appendChild(outSpan);
+            }
+
+            outSpan.textContent = '= ' + calcRowNfa(group, row).toFixed(2) + ' sq ft';
+            rowEl.appendChild(ctrlEl);
+          }
+
+          container.appendChild(rowEl);
+        });
+      }
+
+      document.getElementById('addLowBtn').addEventListener('click', () => {
+        ventState.low.push({ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' });
+        renderGroupRows('low', lowRowsEl);
+        updateNfaCalc();
+      });
+      document.getElementById('addHighBtn').addEventListener('click', () => {
+        ventState.high.push({ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' });
+        renderGroupRows('high', highRowsEl);
+        updateNfaCalc();
+      });
+      document.getElementById('addGableBtn').addEventListener('click', () => {
+        ventState.gable.push({ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' });
+        renderGroupRows('gable', gableRowsEl);
+        updateNfaCalc();
+      });
+
+      function sumGroup(group) {
+        return ventState[group].reduce((sum, r) => sum + calcRowNfa(group, r), 0);
       }
 
       function updateNfaCalc() {
         const area = numVal(atticArea);
         const ventEach = numVal(newVentNfa);
-        const exLow = numVal(existingLow);
-        const exHigh = numVal(existingHigh);
-        const exGable = numVal(existingGable);
-        const role = gableRole.value;
         const ratioMode = codeRatio.value;
 
-        const effLow = exLow + (role === 'low' ? exGable : 0);
-        const effHigh = exHigh + (role === 'high' ? exGable : 0);
-        const totalExisting = effLow + effHigh;
+        const rawLow = sumGroup('low');
+        const rawHigh = sumGroup('high');
+        const rawGable = sumGroup('gable');
 
+        subLowVal.textContent = fmtSqFt(rawLow);
+        subHighVal.textContent = fmtSqFt(rawHigh);
+        subGableVal.textContent = fmtSqFt(rawGable);
+
+        const hasLow = rawLow > 0;
+        const hasHigh = rawHigh > 0;
+        const hasGable = rawGable > 0;
+
+        // Auto-detect rule & gable pairing
         let divisor = 150;
+        let effLow = rawLow;
+        let effHigh = rawHigh;
+        let gableRoleNote = '';
+        let statusLine = '';
+
+        if (hasLow && hasHigh) {
+          divisor = 300;
+          if (hasGable) {
+            if (rawLow <= rawHigh) {
+              effLow += rawGable;
+              gableRoleNote = 'Gable paired as LOW to balance';
+            } else {
+              effHigh += rawGable;
+              gableRoleNote = 'Gable paired as HIGH to balance';
+            }
+            statusLine = 'Auto 1:300 — ' + gableRoleNote;
+          } else {
+            statusLine = 'Auto 1:300 — Balanced low & high vents';
+          }
+        } else if (hasGable && hasHigh && !hasLow) {
+          divisor = 300;
+          effLow += rawGable;
+          gableRoleNote = 'Gable paired as LOW with roof vents';
+          statusLine = 'Auto 1:300 — ' + gableRoleNote;
+        } else if (hasGable && hasLow && !hasHigh) {
+          divisor = 300;
+          effHigh += rawGable;
+          gableRoleNote = 'Gable paired as HIGH with soffit';
+          statusLine = 'Auto 1:300 — ' + gableRoleNote;
+        } else if (hasGable && !hasLow && !hasHigh) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — Gable vents only';
+        } else if (hasHigh && !hasLow && !hasGable) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — High/exhaust vents only';
+        } else if (hasLow && !hasHigh && !hasGable) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — Low/intake vents only';
+        } else {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — No existing vents entered';
+        }
+
         if (ratioMode === '300') {
           divisor = 300;
+          statusLine = 'Forced 1:300' + (gableRoleNote ? ' — ' + gableRoleNote : ' — Balanced 50/50 split');
         } else if (ratioMode === '150') {
           divisor = 150;
-        } else {
-          divisor = (effLow > 0 && effHigh > 0) ? 300 : 150;
+          statusLine = 'Forced 1:150' + (gableRoleNote ? ' — ' + gableRoleNote : ' — All high or all low');
         }
 
         const ruleLabel = '1:' + divisor;
-        const totalReq = Math.ceil((area * 144) / divisor);
+        const totalReq = area / divisor;
+        const totalExisting = rawLow + rawHigh + rawGable;
+        const rawTotalShort = Math.max(0, totalReq - totalExisting);
+        const meetsTotal = rawTotalShort <= TOLERANCE_SQFT;
 
         let targetLow;
         let targetHigh;
         let note = '';
 
         if (divisor === 300) {
-          targetLow = Math.ceil(totalReq / 2);
-          targetHigh = Math.ceil(totalReq / 2);
-          note = 'Balanced 1:300 rule: 50% intake (low) and 50% exhaust (high).';
+          targetLow = totalReq / 2;
+          targetHigh = totalReq / 2;
+          note = 'Balanced 1:300 rule: 50% intake (low) and 50% exhaust (high). Includes 0.09 sq ft tolerance.';
+        } else if (hasLow && !hasHigh && !hasGable) {
+          targetLow = totalReq;
+          targetHigh = 0;
+          note = '1:150 rule (low/intake only). Add roof or gable vents to qualify for 1:300.';
+        } else if (hasHigh && !hasLow && !hasGable) {
+          targetLow = 0;
+          targetHigh = totalReq;
+          note = '1:150 rule (high/exhaust only). Add soffit or gable vents to qualify for 1:300.';
+        } else if (hasGable && !hasLow && !hasHigh) {
+          targetLow = totalReq / 2;
+          targetHigh = totalReq / 2;
+          effLow = rawGable / 2;
+          effHigh = rawGable / 2;
+          note = '1:150 rule (gable vents only). Pair with soffit or roof vents to qualify for 1:300.';
         } else {
-          if (effLow > 0 && effHigh === 0) {
-            targetLow = totalReq;
-            targetHigh = 0;
-            note = '1:150 rule applied (all low/intake only). Add high vents to qualify for 1:300.';
-          } else if (effHigh > 0 && effLow === 0) {
-            targetLow = 0;
-            targetHigh = totalReq;
-            note = '1:150 rule applied (all high/exhaust only). Add low vents to qualify for 1:300.';
-          } else {
-            targetLow = Math.ceil(totalReq / 2);
-            targetHigh = Math.ceil(totalReq / 2);
-            note = '1:150 rule applied. Showing a 50/50 split target.';
-          }
+          targetLow = totalReq / 2;
+          targetHigh = totalReq / 2;
+          note = '1:150 rule applied. Showing a 50/50 split target with 0.09 sq ft tolerance.';
         }
 
-        if (role === 'none' && exGable > 0) {
-          note += ' Existing gable NFA is ignored until assigned a LOW or HIGH role.';
-        }
+        const rawLowNeed = Math.max(0, targetLow - effLow);
+        const rawHighNeed = Math.max(0, targetHigh - effHigh);
 
-        const lowNeeded = Math.max(0, targetLow - effLow);
-        const highNeeded = Math.max(0, targetHigh - effHigh);
+        const lowShort = rawLowNeed <= TOLERANCE_SQFT ? 0 : rawLowNeed;
+        const highShort = rawHighNeed <= TOLERANCE_SQFT ? 0 : rawHighNeed;
 
-        const lowVents = (ventEach > 0 && lowNeeded > 0) ? Math.ceil(lowNeeded / ventEach) : 0;
-        const highVents = (ventEach > 0 && highNeeded > 0) ? Math.ceil(highNeeded / ventEach) : 0;
+        const lowVents = (ventEach > 0 && lowShort > 0) ? Math.ceil(lowShort / ventEach) : 0;
+        const highVents = (ventEach > 0 && highShort > 0) ? Math.ceil(highShort / ventEach) : 0;
 
         appliedRuleBadge.textContent = ruleLabel;
+        autoStatusLine.textContent = statusLine;
         outRule.textContent = ruleLabel;
-        outTotalReq.textContent = fmt(totalReq) + ' sq in';
-        outTargetLow.textContent = fmt(targetLow) + ' sq in';
-        outTargetHigh.textContent = fmt(targetHigh) + ' sq in';
-        outExisting.textContent = fmt(totalExisting) + ' sq in';
+        outTotalReq.textContent = fmtSqFt(totalReq);
+        outTargetLow.textContent = fmtSqFt(targetLow);
+        outTargetHigh.textContent = fmtSqFt(targetHigh);
+        outExisting.textContent = fmtSqFt(totalExisting);
 
-        if (lowNeeded === 0) {
+        if (meetsTotal) {
+          outCodeStatus.textContent = rawTotalShort > 0 ? 'Good ✓ (tol.)' : 'Good ✓';
+          outCodeStatus.className = 'v status-good';
+        } else {
+          outCodeStatus.textContent = '+' + fmtSqFt(rawTotalShort);
+          outCodeStatus.className = 'v status-short';
+        }
+
+        if (lowShort === 0) {
           outLowNeeded.textContent = 'Good ✓';
           outLowNeeded.className = 'v status-good';
         } else {
-          outLowNeeded.textContent = '+' + fmt(lowNeeded) + ' sq in';
+          outLowNeeded.textContent = '+' + fmtSqFt(lowShort);
           outLowNeeded.className = 'v status-short';
         }
 
-        if (highNeeded === 0) {
+        if (highShort === 0) {
           outHighNeeded.textContent = 'Good ✓';
           outHighNeeded.className = 'v status-good';
         } else {
-          outHighNeeded.textContent = '+' + fmt(highNeeded) + ' sq in';
+          outHighNeeded.textContent = '+' + fmtSqFt(highShort);
           outHighNeeded.className = 'v status-short';
         }
 
@@ -1157,10 +1799,14 @@
         nfaRuleNote.textContent = note;
       }
 
-      [atticArea, newVentNfa, codeRatio, gableRole, existingLow, existingHigh, existingGable].forEach((el) => {
+      [atticArea, newVentNfa, codeRatio].forEach((el) => {
         el.addEventListener('input', updateNfaCalc);
         el.addEventListener('change', updateNfaCalc);
       });
+
+      renderGroupRows('low', lowRowsEl);
+      renderGroupRows('high', highRowsEl);
+      renderGroupRows('gable', gableRowsEl);
       updateNfaCalc();
     })();
   </script>

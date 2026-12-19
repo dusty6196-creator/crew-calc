@@ -1,5 +1,5 @@
 // Bump this version string whenever you update index.html, manifest.json, or icons.
-const CACHE = 'crew-calc-v1';
+const CACHE = 'crew-calc-v2';
 
 const ASSETS = [
   './',
