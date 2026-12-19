@@ -1335,6 +1335,49 @@
       display: inline-block;
     }
 
+    .cam-debug-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .cam-debug-btn.active {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #dcfce7;
+      background: rgba(20, 83, 45, 0.8);
+    }
+
+    .cam-debug-line {
+      display: none;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.3;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow-x: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cam-debug-line.visible {
+      display: block;
+    }
+
     .cal-row .btn-cal {
       flex: 1;
       min-height: 44px;
@@ -1447,6 +1490,7 @@
 
         <div id="sightlineWrap" class="sightline-wrap">
           <div class="camera-box">
+            <button id="camDebugBtn" class="cam-debug-btn" type="button" aria-expanded="false" aria-controls="camDebugLine">Debug</button>
             <div id="cameraPlaceholder" class="camera-placeholder">Tap Start Camera to aim your phone at a gable or roofline.</div>
             <video id="sightlineVideo" playsinline muted autoplay></video>
             <canvas id="sightlineCanvas"></canvas>
@@ -1462,6 +1506,7 @@
               <span id="calBadge" class="cal-badge">ZEROED</span>
             </div>
           </div>
+          <div id="camDebugLine" class="cam-debug-line">X:0.0 Y:0.0 Z:0.0 | Mag:0.0 | Raw:0.0° | Cal:0.0° | src:devicemotion | 0Hz</div>
         </div>
 
         <div id="contactOrientWrap">
@@ -1756,11 +1801,22 @@
       const livePitchVal = document.getElementById('livePitchVal');
       const liveDegVal = document.getElementById('liveDegVal');
       const levelBubble = document.getElementById('levelBubble');
+      const camDebugBtn = document.getElementById('camDebugBtn');
+      const camDebugLine = document.getElementById('camDebugLine');
 
-      const CAM_CAL_KEY = 'crewCalcCameraZeroOffset';
+      const CAM_CAL_KEY = 'pitchpad_cam_zero_v2';
       const CONTACT_CAL_KEY = 'crewCalcContactZeroOffset';
       const EMA_ALPHA = 0.12;
-      const RENDER_INTERVAL_MS = 80; // ~12.5 fps digital level cadence
+      const RENDER_INTERVAL_MS = 80; // Contact mode ~12.5 fps
+      const CAM_EMA_ALPHA = 0.08;
+      const CAM_RENDER_INTERVAL_MS = 100; // Camera Sightline ~10 Hz
+      const CAM_MEDIAN_WINDOW = 5;
+
+      // Clear stale v4/v5 Camera calibration keys so old offsets cannot corrupt Camera mode
+      try {
+        localStorage.removeItem('cameraZeroOffset');
+        localStorage.removeItem('crewCalcCameraZeroOffset');
+      } catch (e) { /* ignore storage errors */ }
 
       function loadOffset(key) {
         try {
@@ -1803,7 +1859,7 @@
       let hasReceivedReading = false;
       let fallbackTimer = null;
 
-      // Smoothed gravity vector (m/s²)
+      // Contact mode smoothed gravity vector (untouched)
       let sx = null;
       let sy = null;
       let sz = null;
@@ -1812,7 +1868,57 @@
       let lastAdjDeg = null;
       let isSteady = false;
       let lastRenderTime = 0;
-      let uprightWarning = false;
+
+      // Camera Sightline isolated state (5-sample median + EMA alpha=0.08)
+      let camBufX = [];
+      let camBufY = [];
+      let camBufZ = [];
+      let camSx = null;
+      let camSy = null;
+      let camSz = null;
+      let camPrevRawDeg = null;
+      let camLastRawDeg = null;
+      let camLastAdjDeg = null;
+      let camIsSteady = false;
+      let camLastRenderTime = 0;
+      let camUprightWarning = false;
+      let camDebugOpen = false;
+      let camLastMag = 0;
+      let camSampleCount = 0;
+      let camHzWindowStart = 0;
+      let camHz = 0;
+
+      camDebugBtn.addEventListener('click', () => {
+        camDebugOpen = !camDebugOpen;
+        camDebugBtn.classList.toggle('active', camDebugOpen);
+        camDebugBtn.setAttribute('aria-expanded', String(camDebugOpen));
+        camDebugLine.classList.toggle('visible', camDebugOpen);
+        if (camDebugOpen) renderCameraDebug();
+      });
+
+      function medianOf(arr) {
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 === 1
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+      }
+
+      function renderCameraDebug() {
+        if (!camDebugOpen) return;
+        const dx = camSx !== null ? camSx.toFixed(1) : '0.0';
+        const dy = camSy !== null ? camSy.toFixed(1) : '0.0';
+        const dz = camSz !== null ? camSz.toFixed(1) : '0.0';
+        const dmag = camLastMag.toFixed(1);
+        const draw = camLastRawDeg !== null ? camLastRawDeg.toFixed(1) : '0.0';
+        const dcal = cameraZeroOffset.toFixed(1);
+        camDebugLine.textContent =
+          'X:' + dx + ' Y:' + dy + ' Z:' + dz +
+          ' | Mag:' + dmag +
+          ' | Raw:' + draw + '°' +
+          ' | Cal:' + dcal + '°' +
+          ' | src:devicemotion | ' + camHz + 'Hz';
+      }
 
       function updateCalUI() {
         const activeHasCal = pitchMode === 'camera' ? hasCameraCal : hasContactCal;
@@ -1837,26 +1943,10 @@
       }
       updateCalUI();
 
-      function computeAnglesFromVector() {
+      // Contact (Surface) mode math — untouched
+      function computeContactAngles() {
         if (sx === null || sy === null || sz === null) return null;
-
         let rawDeg = 0;
-        let warnUpright = false;
-
-        if (pitchMode === 'camera') {
-          if (Math.hypot(sx, sy) < 3.0) {
-            warnUpright = true;
-            return { rawDeg: lastRawDeg, adjDeg: lastAdjDeg, warnUpright: true };
-          }
-          const signY = sy < 0 ? -1 : 1;
-          rawDeg = Math.atan2(sx * signY, Math.abs(sy)) * (180 / Math.PI);
-          return {
-            rawDeg,
-            adjDeg: rawDeg - cameraZeroOffset,
-            warnUpright: false
-          };
-        }
-
         if (contactOrient === 'back') {
           const signZ = sz < 0 ? -1 : 1;
           rawDeg = Math.atan2(sy * signZ, Math.abs(sz)) * (180 / Math.PI);
@@ -1864,11 +1954,20 @@
           const signX = sx < 0 ? -1 : 1;
           rawDeg = Math.atan2(sy * signX, Math.abs(sx)) * (180 / Math.PI);
         }
+        return { rawDeg, adjDeg: rawDeg - contactZeroOffset };
+      }
 
+      // Camera Sightline portrait math — Math.atan(sx / sy), sign-cancelling, gimbal-lock-free
+      function computeCameraAngles() {
+        if (camSx === null || camSy === null || camSz === null) return null;
+        if (Math.hypot(camSx, camSy) < 3.0 || Math.abs(camSy) < 1.5) {
+          return { rawDeg: camLastRawDeg, adjDeg: camLastAdjDeg, warnUpright: true };
+        }
+        const rawDeg = Math.atan(camSx / camSy) * (180 / Math.PI);
         return {
           rawDeg,
-          adjDeg: rawDeg - contactZeroOffset,
-          warnUpright
+          adjDeg: rawDeg - cameraZeroOffset,
+          warnUpright: false
         };
       }
 
@@ -1877,32 +1976,25 @@
         return rounded.toFixed(1);
       }
 
-      function renderPitchDisplay(force) {
+      function renderContactDisplay(force) {
+        if (pitchMode !== 'contact') return;
         if (lastAdjDeg === null || Number.isNaN(lastAdjDeg)) return;
         const now = performance.now();
         if (!force && now - lastRenderTime < RENDER_INTERVAL_MS) return;
         lastRenderTime = now;
 
-        // Clamp magnitude to 0°–75° to avoid huge spikes near vertical
         const signedClamped = Math.max(-75, Math.min(75, lastAdjDeg));
         const absClamped = Math.abs(signedClamped);
         const pitch = Math.tan((absClamped * Math.PI) / 180) * 12;
-        const pitchStr = pitch.toFixed(1);
-        const degStr = formatHalfDeg(signedClamped) + '°';
 
-        if (pitchMode === 'camera') {
-          sightPitchVal.textContent = pitchStr + ' / 12';
-          sightDegVal.textContent = (signedClamped > 0 ? '+' : '') + degStr;
-          sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + signedClamped.toFixed(1) + 'deg)';
-        } else {
-          livePitchVal.textContent = pitchStr;
-          liveDegVal.textContent = degStr;
-          const maxBubbleDeg = 30;
-          const bubbleClamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, signedClamped));
-          const pct = 50 + (bubbleClamped / maxBubbleDeg) * 44;
-          levelBubble.style.left = pct.toFixed(2) + '%';
-          levelBubble.classList.toggle('is-level', absClamped <= 0.6);
-        }
+        livePitchVal.textContent = pitch.toFixed(1);
+        liveDegVal.textContent = formatHalfDeg(signedClamped) + '°';
+
+        const maxBubbleDeg = 30;
+        const bubbleClamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, signedClamped));
+        const pct = 50 + (bubbleClamped / maxBubbleDeg) * 44;
+        levelBubble.style.left = pct.toFixed(2) + '%';
+        levelBubble.classList.toggle('is-level', absClamped <= 0.6);
 
         if (hasReceivedReading && !frozen) {
           stabilityBadge.textContent = isSteady ? 'STEADY' : 'MOVING';
@@ -1910,34 +2002,69 @@
         }
       }
 
+      function renderCameraDisplay(force) {
+        if (pitchMode !== 'camera') return;
+        const now = performance.now();
+        if (!force && now - camLastRenderTime < CAM_RENDER_INTERVAL_MS) return;
+        camLastRenderTime = now;
+
+        renderCameraDebug();
+
+        if (camLastAdjDeg === null || Number.isNaN(camLastAdjDeg)) return;
+
+        const signedClamped = Math.max(-75, Math.min(75, camLastAdjDeg));
+        const absClamped = Math.abs(signedClamped);
+        const pitch = Math.tan((absClamped * Math.PI) / 180) * 12;
+        const degStr = formatHalfDeg(signedClamped) + '°';
+
+        sightPitchVal.textContent = pitch.toFixed(1) + ' / 12';
+        sightDegVal.textContent = (signedClamped > 0 ? '+' : '') + degStr;
+        sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + signedClamped.toFixed(1) + 'deg)';
+
+        if (hasReceivedReading && !frozen) {
+          stabilityBadge.textContent = camIsSteady ? 'STEADY' : 'MOVING';
+          stabilityBadge.className = 'stability-badge ' + (camIsSteady ? 'steady' : 'moving');
+        }
+      }
+
       calibrateBtn.addEventListener('click', () => {
-        const current = computeAnglesFromVector();
+        if (pitchMode === 'camera') {
+          const current = computeCameraAngles();
+          if (!current || current.rawDeg === null || Number.isNaN(current.rawDeg)) {
+            sensorMsg.classList.add('error');
+            sensorMsg.textContent = 'Wait for live motion readings before tapping Calibrate / Zero.';
+            return;
+          }
+          if (current.warnUpright) {
+            sensorMsg.classList.add('error');
+            sensorMsg.textContent = 'Hold phone more upright before calibrating Camera Sightline.';
+            return;
+          }
+          cameraZeroOffset = current.rawDeg;
+          hasCameraCal = true;
+          saveOffset(CAM_CAL_KEY, cameraZeroOffset);
+          camLastRawDeg = current.rawDeg;
+          camLastAdjDeg = 0;
+          updateCalUI();
+          renderCameraDisplay(true);
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = 'Zeroed at current position (offset ' + current.rawDeg.toFixed(1) + '°).';
+          return;
+        }
+
+        const current = computeContactAngles();
         if (!current || current.rawDeg === null || Number.isNaN(current.rawDeg)) {
           sensorMsg.classList.add('error');
           sensorMsg.textContent = 'Wait for live motion readings before tapping Calibrate / Zero.';
           return;
         }
-        if (current.warnUpright) {
-          sensorMsg.classList.add('error');
-          sensorMsg.textContent = 'Hold phone more upright before calibrating Camera Sightline.';
-          return;
-        }
-
-        if (pitchMode === 'camera') {
-          cameraZeroOffset = current.rawDeg;
-          hasCameraCal = true;
-          saveOffset(CAM_CAL_KEY, cameraZeroOffset);
-          lastAdjDeg = 0;
-        } else {
-          contactZeroOffset = current.rawDeg;
-          hasContactCal = true;
-          saveOffset(CONTACT_CAL_KEY, contactZeroOffset);
-          lastAdjDeg = 0;
-        }
-
+        contactZeroOffset = current.rawDeg;
+        hasContactCal = true;
+        saveOffset(CONTACT_CAL_KEY, contactZeroOffset);
         lastRawDeg = current.rawDeg;
+        lastAdjDeg = 0;
         updateCalUI();
-        renderPitchDisplay(true);
+        renderContactDisplay(true);
         sensorMsg.classList.remove('error');
         sensorMsg.textContent = 'Zeroed at current position (offset ' + current.rawDeg.toFixed(1) + '°).';
       });
@@ -1947,17 +2074,24 @@
           cameraZeroOffset = 0;
           hasCameraCal = false;
           clearOffset(CAM_CAL_KEY);
+          updateCalUI();
+          const current = computeCameraAngles();
+          if (current && !current.warnUpright && current.adjDeg !== null) {
+            camLastRawDeg = current.rawDeg;
+            camLastAdjDeg = current.adjDeg;
+          }
+          renderCameraDisplay(true);
         } else {
           contactZeroOffset = 0;
           hasContactCal = false;
           clearOffset(CONTACT_CAL_KEY);
-        }
-        updateCalUI();
-        const current = computeAnglesFromVector();
-        if (current && current.adjDeg !== null) {
-          lastRawDeg = current.rawDeg;
-          lastAdjDeg = current.adjDeg;
-          renderPitchDisplay(true);
+          updateCalUI();
+          const current = computeContactAngles();
+          if (current && current.adjDeg !== null) {
+            lastRawDeg = current.rawDeg;
+            lastAdjDeg = current.adjDeg;
+            renderContactDisplay(true);
+          }
         }
         sensorMsg.classList.remove('error');
         sensorMsg.textContent = 'Calibration cleared. Hold phone level and tap Calibrate / Zero.';
@@ -1989,16 +2123,31 @@
         orientBackBtn.classList.toggle('active', contactOrient === 'back');
         orientEdgeBtn.classList.toggle('active', contactOrient === 'edge');
         prevRawDeg = null;
-        const current = computeAnglesFromVector();
+        const current = computeContactAngles();
         if (current && current.adjDeg !== null && !frozen) {
           lastRawDeg = current.rawDeg;
           lastAdjDeg = current.adjDeg;
-          renderPitchDisplay(true);
+          renderContactDisplay(true);
         }
       }
 
       orientBackBtn.addEventListener('click', () => setContactOrient('back'));
       orientEdgeBtn.addEventListener('click', () => setContactOrient('edge'));
+
+      function resetCameraSmoothing() {
+        camBufX = [];
+        camBufY = [];
+        camBufZ = [];
+        camSx = null;
+        camSy = null;
+        camSz = null;
+        camPrevRawDeg = null;
+        camIsSteady = false;
+        camUprightWarning = false;
+        camSampleCount = 0;
+        camHzWindowStart = 0;
+        camHz = 0;
+      }
 
       function setPitchMode(nextMode) {
         pitchMode = nextMode;
@@ -2012,28 +2161,29 @@
         enableSensorBtn.style.display = isCamera ? 'none' : '';
         startCameraBtn.style.display = isCamera ? '' : 'none';
         contactOrientWrap.style.display = isCamera ? 'none' : '';
-        prevRawDeg = null;
-        uprightWarning = false;
 
         if (!isCamera) {
           stopCamera();
+          prevRawDeg = null;
           sensorMsg.classList.remove('error');
           sensorMsg.textContent = sensorActive
             ? 'Live inclinometer active. Tap Freeze to lock the reading.'
             : 'Tap Enable Sensor and lay your phone along a rafter or roof plane.';
           freezeBtn.disabled = !sensorActive;
+          updateCalUI();
+          const current = computeContactAngles();
+          if (current && current.adjDeg !== null) {
+            lastRawDeg = current.rawDeg;
+            lastAdjDeg = current.adjDeg;
+            renderContactDisplay(true);
+          }
         } else {
+          resetCameraSmoothing();
           sensorMsg.classList.remove('error');
-          sensorMsg.textContent = 'Tap Start Camera, hold upright facing the gable, and align the green line.';
+          sensorMsg.textContent = 'Tap Start Camera, hold upright in portrait facing the gable, and align the green line.';
           freezeBtn.disabled = !(cameraActive || sensorActive);
-        }
-
-        updateCalUI();
-        const current = computeAnglesFromVector();
-        if (current && current.adjDeg !== null && !current.warnUpright) {
-          lastRawDeg = current.rawDeg;
-          lastAdjDeg = current.adjDeg;
-          renderPitchDisplay(true);
+          updateCalUI();
+          renderCameraDebug();
         }
       }
 
@@ -2093,6 +2243,83 @@
         sensorMsg.textContent = message;
       }
 
+      function handleCameraMotion(x, y, z) {
+        const now = performance.now();
+        if (camHzWindowStart === 0) camHzWindowStart = now;
+        camSampleCount++;
+        const elapsed = now - camHzWindowStart;
+        if (elapsed >= 1000) {
+          camHz = Math.round((camSampleCount * 1000) / elapsed);
+          camSampleCount = 0;
+          camHzWindowStart = now;
+        }
+
+        const mag = Math.hypot(x, y, z);
+        camLastMag = mag;
+
+        // Magnitude gate: drop hand-shake / acceleration spikes
+        if (mag < 8.0 || mag > 11.8) {
+          camIsSteady = false;
+          stabilityBadge.textContent = 'MOVING';
+          stabilityBadge.className = 'stability-badge moving';
+          renderCameraDebug();
+          return;
+        }
+
+        // Stage 1: rolling 5-sample median filter per axis
+        camBufX.push(x);
+        camBufY.push(y);
+        camBufZ.push(z);
+        if (camBufX.length > CAM_MEDIAN_WINDOW) {
+          camBufX.shift();
+          camBufY.shift();
+          camBufZ.shift();
+        }
+        const mx = medianOf(camBufX);
+        const my = medianOf(camBufY);
+        const mz = medianOf(camBufZ);
+
+        // Stage 2: EMA smoothing (alpha = 0.08)
+        if (camSx === null || camSy === null || camSz === null) {
+          camSx = mx;
+          camSy = my;
+          camSz = mz;
+        } else {
+          camSx += CAM_EMA_ALPHA * (mx - camSx);
+          camSy += CAM_EMA_ALPHA * (my - camSy);
+          camSz += CAM_EMA_ALPHA * (mz - camSz);
+        }
+
+        const result = computeCameraAngles();
+        if (!result) return;
+
+        if (result.warnUpright) {
+          if (!camUprightWarning) {
+            camUprightWarning = true;
+            sensorMsg.classList.remove('error');
+            sensorMsg.textContent = 'Hold phone more upright';
+          }
+          renderCameraDebug();
+          return;
+        } else if (camUprightWarning) {
+          camUprightWarning = false;
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.';
+        }
+
+        if (camPrevRawDeg !== null) {
+          camIsSteady = Math.abs(result.rawDeg - camPrevRawDeg) < 0.25;
+        } else {
+          camIsSteady = false;
+        }
+
+        camPrevRawDeg = result.rawDeg;
+        camLastRawDeg = result.rawDeg;
+        camLastAdjDeg = result.adjDeg;
+
+        renderCameraDisplay(false);
+      }
+
       function handleMotion(event) {
         const g = event.accelerationIncludingGravity;
         if (!g) return;
@@ -2100,6 +2327,7 @@
         const y = g.y;
         const z = g.z;
         if (
+          x === null || y === null || z === null ||
           typeof x !== 'number' || Number.isNaN(x) ||
           typeof y !== 'number' || Number.isNaN(y) ||
           typeof z !== 'number' || Number.isNaN(z)
@@ -2115,7 +2343,13 @@
 
         if (frozen) return;
 
-        // Spike gate: skip updating smoothed vector if phone is shaking/accelerating fast
+        // Gate strictly by active mode so Contact and Camera Sightline never cross-talk
+        if (pitchMode === 'camera') {
+          handleCameraMotion(x, y, z);
+          return;
+        }
+
+        // Contact (Surface) mode pipeline — untouched
         const mag = Math.hypot(x, y, z);
         if (mag < 7.5 || mag > 12.2) {
           isSteady = false;
@@ -2136,21 +2370,8 @@
           sz += EMA_ALPHA * (z - sz);
         }
 
-        const result = computeAnglesFromVector();
+        const result = computeContactAngles();
         if (!result) return;
-
-        if (result.warnUpright) {
-          if (!uprightWarning) {
-            uprightWarning = true;
-            sensorMsg.classList.remove('error');
-            sensorMsg.textContent = 'Hold phone more upright';
-          }
-          return;
-        } else if (uprightWarning) {
-          uprightWarning = false;
-          sensorMsg.classList.remove('error');
-          sensorMsg.textContent = 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.';
-        }
 
         if (prevRawDeg !== null) {
           const delta = Math.abs(result.rawDeg - prevRawDeg);
@@ -2163,7 +2384,7 @@
         lastRawDeg = result.rawDeg;
         lastAdjDeg = result.adjDeg;
 
-        renderPitchDisplay(false);
+        renderContactDisplay(false);
       }
 
       function startListening() {
@@ -2174,11 +2395,10 @@
         sz = null;
         prevRawDeg = null;
         isSteady = false;
-        uprightWarning = false;
+        resetCameraSmoothing();
 
-        if (listenerAttached) {
-          window.removeEventListener('devicemotion', handleMotion, true);
-        }
+        // Always remove any previous listener first so duplicate loops can never stack
+        window.removeEventListener('devicemotion', handleMotion, true);
         window.addEventListener('devicemotion', handleMotion, true);
         listenerAttached = true;
 
@@ -2277,15 +2497,22 @@
         if (!sensorActive && !cameraActive) return;
         frozen = !frozen;
         if (frozen) {
-          // Lock the current smoothed angle cleanly
-          const current = computeAnglesFromVector();
-          if (current && current.adjDeg !== null && !current.warnUpright) {
-            lastRawDeg = current.rawDeg;
-            lastAdjDeg = current.adjDeg;
-          }
-          renderPitchDisplay(true);
+          // Lock the current smoothed angle cleanly for the active mode
           if (pitchMode === 'camera') {
+            const current = computeCameraAngles();
+            if (current && !current.warnUpright && current.adjDeg !== null) {
+              camLastRawDeg = current.rawDeg;
+              camLastAdjDeg = current.adjDeg;
+            }
+            renderCameraDisplay(true);
             freezeCameraFrame();
+          } else {
+            const current = computeContactAngles();
+            if (current && current.adjDeg !== null) {
+              lastRawDeg = current.rawDeg;
+              lastAdjDeg = current.adjDeg;
+            }
+            renderContactDisplay(true);
           }
           freezeBtn.textContent = pitchMode === 'camera' ? 'Unfreeze' : 'Resume';
           freezeBtn.classList.add('frozen');
