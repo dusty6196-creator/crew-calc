@@ -814,6 +814,450 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    /* Micro-labels & Stepper polish */
+    label, .micro-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: -2px;
+    }
+
+    /* Distinct Numbered Step Cards (NFA Vent Calc) */
+    #panelNfa {
+      gap: 22px;
+    }
+
+    .step-card {
+      padding: 0;
+      overflow: hidden;
+      border-width: 1px;
+      border-left-width: 4px;
+    }
+
+    .step-card-slate {
+      border-left-color: #64748b;
+    }
+
+    .step-card-blue {
+      border-left-color: #3b82f6;
+    }
+
+    .step-card-amber {
+      border-left-color: #f59e0b;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-card-slate .step-head {
+      background: rgba(100, 116, 139, 0.14);
+    }
+
+    .step-card-blue .step-head {
+      background: rgba(59, 130, 246, 0.13);
+    }
+
+    .step-card-amber .step-head {
+      background: rgba(245, 158, 11, 0.13);
+    }
+
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-card-slate .step-num {
+      background: #475569;
+      color: #f8fafc;
+    }
+
+    .step-card-blue .step-num {
+      background: #2563eb;
+      color: #eff6ff;
+    }
+
+    .step-card-amber .step-num {
+      background: #d97706;
+      color: #fffbeb;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .step-body {
+      padding: 16px;
+    }
+
+    .step-card-blue .vent-section:first-child,
+    .step-card-amber .vent-section:first-child {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .step-card-blue .btn-add-row {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      min-height: 36px;
+      padding: 6px 13px;
+    }
+
+    .step-card-amber .btn-add-row {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      min-height: 36px;
+      padding: 6px 13px;
+    }
+
+    .card-total-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card-total-bar strong {
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .step-card-blue .card-total-bar strong {
+      color: #93c5fd;
+    }
+
+    .step-card-amber .card-total-bar strong {
+      color: #fcd34d;
+    }
+
+    .rule-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .rule-badge.r300 {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .rule-badge.r150 {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    /* Sticky Bottom Summary Bar (NFA tab only) */
+    body.nfa-active {
+      padding-bottom: calc(126px + var(--safe-bottom));
+    }
+
+    .nfa-bottom-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(11, 18, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .nfa-bottom-bar.visible {
+      display: block;
+    }
+
+    .nfa-bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sum-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .sum-tile-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .sum-tile-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .sum-tile-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sum-tile.planned-pass {
+      background: rgba(20, 83, 45, 0.55);
+      border-color: var(--accent);
+    }
+
+    .sum-tile.planned-pass .sum-tile-val,
+    .sum-tile.planned-pass .sum-tile-sub {
+      color: #86efac;
+    }
+
+    .sum-tile.planned-short {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: var(--danger);
+    }
+
+    .sum-tile.planned-short .sum-tile-val {
+      color: #fca5a5;
+    }
+
+    .sum-tile.planned-short .sum-tile-sub {
+      color: #fdba74;
+    }
+
+    /* PitchPad Mode Toggle & Camera Sightline */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--card-elevated);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .sightline-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sightline-wrap.active {
+      display: flex;
+    }
+
+    .contact-wrap.hidden {
+      display: none;
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .camera-box video,
+    .camera-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-box canvas {
+      display: none;
+      z-index: 2;
+    }
+
+    .camera-box canvas.frozen-show {
+      display: block;
+    }
+
+    .sightline-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sightline-crosshair-v {
+      position: absolute;
+      top: 12%;
+      bottom: 12%;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .sightline-crosshair-h {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 1.5px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.45);
+      border-top: 1px dashed rgba(255, 255, 255, 0.65);
+    }
+
+    .sightline-angle-line {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9), 0 0 3px rgba(0, 0, 0, 0.9);
+      transform-origin: center center;
+      transform: translateY(-50%) rotate(0deg);
+    }
+
+    .sightline-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .sightline-readout {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .sightline-readout .deg {
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .camera-placeholder.hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -849,26 +1293,51 @@
     <section id="panelPitch" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnPitch">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Surface Pitch (Phone Sensor)</h2>
+          <h2 class="card-title">Pitch Sensor</h2>
           <span id="sensorBadge" class="sensor-badge">Idle</span>
         </div>
 
-        <div class="pitch-hero">
-          <div class="pitch-main">
-            <span id="livePitchVal">--.-</span><span class="unit">/ 12</span>
-          </div>
-          <div class="pitch-sub" id="liveDegVal">--.-°</div>
+        <div class="mode-toggle" role="group" aria-label="PitchPad mode">
+          <button id="modeContactBtn" class="mode-btn active" type="button">Contact (Surface)</button>
+          <button id="modeCameraBtn" class="mode-btn" type="button">Camera Sightline</button>
         </div>
 
-        <div class="level-wrap">
-          <div class="level-track" aria-label="Horizontal level indicator">
-            <div class="level-center-zone"></div>
-            <div id="levelBubble" class="level-bubble"></div>
+        <div id="contactWrap" class="contact-wrap">
+          <div class="pitch-hero">
+            <div class="pitch-main">
+              <span id="livePitchVal">--.-</span><span class="unit">/ 12</span>
+            </div>
+            <div class="pitch-sub" id="liveDegVal">--.-°</div>
           </div>
-          <div class="level-labels">
-            <span>-30°</span>
-            <span>LEVEL (0°)</span>
-            <span>+30°</span>
+
+          <div class="level-wrap">
+            <div class="level-track" aria-label="Horizontal level indicator">
+              <div class="level-center-zone"></div>
+              <div id="levelBubble" class="level-bubble"></div>
+            </div>
+            <div class="level-labels">
+              <span>-30°</span>
+              <span>LEVEL (0°)</span>
+              <span>+30°</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sightlineWrap" class="sightline-wrap">
+          <div class="camera-box">
+            <div id="cameraPlaceholder" class="camera-placeholder">Tap Start Camera to aim your phone at a gable or roofline.</div>
+            <video id="sightlineVideo" playsinline muted autoplay></video>
+            <canvas id="sightlineCanvas"></canvas>
+            <div class="sightline-overlay">
+              <div class="sightline-crosshair-v"></div>
+              <div class="sightline-crosshair-h"></div>
+              <div id="sightlineAngleLine" class="sightline-angle-line"></div>
+              <div class="sightline-reticle"></div>
+              <div class="sightline-readout">
+                <span id="sightPitchVal">--.- / 12</span>
+                <span id="sightDegVal" class="deg">--.-°</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -879,6 +1348,7 @@
 
         <div class="btn-row">
           <button id="enableSensorBtn" class="btn btn-primary" type="button">Enable Sensor</button>
+          <button id="startCameraBtn" class="btn btn-primary" type="button" style="display:none;">Start Camera</button>
           <button id="freezeBtn" class="btn btn-secondary" type="button" disabled>Freeze</button>
         </div>
 
@@ -924,79 +1394,109 @@
 
     <!-- TAB 2: NFA Vent Calc -->
     <section id="panelNfa" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnNfa">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Attic &amp; Existing Vents (sq ft NFA)</h2>
+      <!-- Step 1: Attic Size & Ratio (Slate) -->
+      <div class="card step-card step-card-slate">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">1</span>
+            <h2 class="step-title">Attic Size &amp; Ratio</h2>
+          </div>
+          <span id="appliedRuleBadge" class="rule-badge r150">Auto 1:150</span>
         </div>
+        <div class="step-body">
+          <div class="field-grid">
+            <div class="field full">
+              <label for="atticArea">Attic Floor Area (sq ft)</label>
+              <input id="atticArea" type="number" inputmode="decimal" min="0" step="any" value="1200">
+              <span class="field-hint">Total footprint area of the attic floor.</span>
+            </div>
 
-        <div class="field-grid field-grid-aligned">
-          <div class="field">
-            <label for="atticArea">Attic Area (sq ft)</label>
-            <input id="atticArea" type="number" inputmode="decimal" min="0" step="any" value="1200">
+            <div class="field full">
+              <label for="codeRatio">Code Ratio Rule</label>
+              <select id="codeRatio">
+                <option value="auto">Auto (1:300 balanced, else 1:150)</option>
+                <option value="300">Force 1:300 (Balanced 50/50)</option>
+                <option value="150">Force 1:150 (All High or Low)</option>
+              </select>
+            </div>
           </div>
-
-          <div class="field">
-            <label for="newVentNfa">New Vent (sq ft ea)</label>
-            <input id="newVentNfa" type="number" inputmode="decimal" min="0.01" step="0.01" value="0.35">
-          </div>
-
-          <div class="field full">
-            <label for="codeRatio">Code Ratio</label>
-            <select id="codeRatio">
-              <option value="auto">Auto (1:300 balanced, else 1:150)</option>
-              <option value="300">Force 1:300 (Balanced 50/50)</option>
-              <option value="150">Force 1:150 (All High or Low)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Existing Low / Intake -->
-        <div class="vent-section">
-          <div class="vent-section-head">
-            <h3 class="vent-section-title">Existing Low / Intake (Soffit)</h3>
-            <button id="addLowBtn" class="btn-add-row" type="button">+ Add</button>
-          </div>
-          <div id="lowRows" class="vent-rows"></div>
-          <div class="section-subtotal">Subtotal: <span id="subLowVal">0.00 sq ft</span> NFA</div>
-        </div>
-
-        <!-- Existing High / Exhaust -->
-        <div class="vent-section">
-          <div class="vent-section-head">
-            <h3 class="vent-section-title">Existing High / Exhaust (Roof)</h3>
-            <button id="addHighBtn" class="btn-add-row" type="button">+ Add</button>
-          </div>
-          <div id="highRows" class="vent-rows"></div>
-          <div class="section-subtotal">Subtotal: <span id="subHighVal">0.00 sq ft</span> NFA</div>
-        </div>
-
-        <!-- Existing Gable Vents -->
-        <div class="vent-section">
-          <div class="vent-section-head">
-            <h3 class="vent-section-title">Existing Gable Vents</h3>
-            <button id="addGableBtn" class="btn-add-row" type="button">+ Add</button>
-          </div>
-          <div id="gableRows" class="vent-rows"></div>
-          <div class="section-subtotal">Subtotal: <span id="subGableVal">0.00 sq ft</span> NFA</div>
         </div>
       </div>
 
+      <!-- Step 2: Existing Vents (Blue) -->
+      <div class="card step-card step-card-blue">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">2</span>
+            <h2 class="step-title">Existing Vents</h2>
+          </div>
+          <span class="rule-badge r150">On House</span>
+        </div>
+        <div class="step-body">
+          <!-- Existing Low / Intake -->
+          <div class="vent-section">
+            <div class="vent-section-head">
+              <h3 class="vent-section-title">Low / Intake (Soffit)</h3>
+              <button id="addLowBtn" class="btn-add-row" type="button">+ Add</button>
+            </div>
+            <div id="lowRows" class="vent-rows"></div>
+            <div class="section-subtotal">Subtotal: <span id="subLowVal">0.00 sq ft</span> NFA</div>
+          </div>
+
+          <!-- Existing High / Exhaust -->
+          <div class="vent-section">
+            <div class="vent-section-head">
+              <h3 class="vent-section-title">High / Exhaust (Roof)</h3>
+              <button id="addHighBtn" class="btn-add-row" type="button">+ Add</button>
+            </div>
+            <div id="highRows" class="vent-rows"></div>
+            <div class="section-subtotal">Subtotal: <span id="subHighVal">0.00 sq ft</span> NFA</div>
+          </div>
+
+          <!-- Existing Gable Vents -->
+          <div class="vent-section">
+            <div class="vent-section-head">
+              <h3 class="vent-section-title">Gable Vents</h3>
+              <button id="addGableBtn" class="btn-add-row" type="button">+ Add</button>
+            </div>
+            <div id="gableRows" class="vent-rows"></div>
+            <div class="section-subtotal">Subtotal: <span id="subGableVal">0.00 sq ft</span> NFA</div>
+          </div>
+
+          <div class="card-total-bar">
+            <span>Total Existing NFA</span>
+            <strong id="existingTotalCardVal">0.00 sq ft</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Planned New Vents (Amber) -->
+      <div class="card step-card step-card-amber">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">3</span>
+            <h2 class="step-title">Planned New Vents</h2>
+          </div>
+          <button id="addPlannedBtn" class="btn-add-row" type="button">+ Add Planned</button>
+        </div>
+        <div class="step-body">
+          <p class="field-hint" style="margin-top:0; margin-bottom:10px;">Add vents you plan to install to watch the bottom total update live.</p>
+          <div id="plannedRows" class="vent-rows"></div>
+          <div class="card-total-bar">
+            <span>Planned New NFA</span>
+            <strong id="subPlannedVal">0.00 sq ft</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Breakdown Card -->
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Required Ventilation Results</h2>
-          <span id="appliedRuleBadge" class="sensor-badge live">1:150</span>
+          <h2 class="card-title">Code Breakdown (Planned Total)</h2>
         </div>
 
-        <div id="autoStatusLine" class="auto-status-line">Auto 1:150 — No existing vents entered</div>
+        <div id="autoStatusLine" class="auto-status-line">Auto 1:150 — No vents entered</div>
 
-        <div class="stat-row">
-          <span class="k">Applied Rule</span>
-          <span id="outRule" class="v">1:150</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Total Required NFA</span>
-          <span id="outTotalReq" class="v">8.00 sq ft</span>
-        </div>
         <div class="stat-row">
           <span class="k">Target Intake (Low)</span>
           <span id="outTargetLow" class="v">4.00 sq ft</span>
@@ -1004,14 +1504,6 @@
         <div class="stat-row">
           <span class="k">Target Exhaust (High)</span>
           <span id="outTargetHigh" class="v">4.00 sq ft</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Total Existing NFA</span>
-          <span id="outExisting" class="v">0.00 sq ft</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Code Status (0.09 tol.)</span>
-          <span id="outCodeStatus" class="v status-short">+8.00 sq ft</span>
         </div>
         <div class="stat-row">
           <span class="k">Intake Needed</span>
@@ -1022,15 +1514,31 @@
           <span id="outHighNeeded" class="v status-short">+4.00 sq ft</span>
         </div>
 
-        <div class="install-summary">
-          <span class="lbl">Vents to Install</span>
-          <span id="outVentsCount" class="cnt">12 Low / 12 High</span>
-        </div>
-
         <p id="nfaRuleNote" class="rule-note"></p>
       </div>
     </section>
   </main>
+
+  <!-- Sticky Bottom NFA Summary Bar (NFA Tab Only) -->
+  <div id="nfaBottomBar" class="nfa-bottom-bar" role="region" aria-label="NFA Ventilation Summary">
+    <div class="nfa-bottom-inner">
+      <div class="sum-tile">
+        <span class="sum-tile-lbl">Needed NFA</span>
+        <span id="barNeededVal" class="sum-tile-val">8.00</span>
+        <span id="barNeededRule" class="sum-tile-sub">sq ft • 1:150</span>
+      </div>
+      <div class="sum-tile">
+        <span class="sum-tile-lbl">Existing NFA</span>
+        <span id="barExistingVal" class="sum-tile-val">0.00</span>
+        <span class="sum-tile-sub">sq ft on house</span>
+      </div>
+      <div id="barPlannedTile" class="sum-tile planned-short">
+        <span class="sum-tile-lbl">Planned NFA</span>
+        <span id="barPlannedVal" class="sum-tile-val">0.00</span>
+        <span id="barPlannedStatus" class="sum-tile-sub">Short 8.00 sq ft</span>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1092,6 +1600,7 @@
       const tabBtnNfa = document.getElementById('tabBtnNfa');
       const panelPitch = document.getElementById('panelPitch');
       const panelNfa = document.getElementById('panelNfa');
+      const nfaBottomBar = document.getElementById('nfaBottomBar');
 
       function switchTab(tab) {
         const isPitch = tab === 'pitch';
@@ -1102,12 +1611,31 @@
         tabBtnNfa.classList.toggle('active', !isPitch);
         tabBtnNfa.setAttribute('aria-selected', String(!isPitch));
         panelNfa.classList.toggle('active', !isPitch);
+
+        nfaBottomBar.classList.toggle('visible', !isPitch);
+        document.body.classList.toggle('nfa-active', !isPitch);
+
+        if (!isPitch && typeof stopCamera === 'function') {
+          stopCamera();
+        }
       }
 
       tabBtnPitch.addEventListener('click', () => switchTab('pitch'));
       tabBtnNfa.addEventListener('click', () => switchTab('nfa'));
 
-      // --- 4. PitchPad: Phone Sensor ---
+      // --- 4. PitchPad: Phone Sensor & Camera Sightline ---
+      const modeContactBtn = document.getElementById('modeContactBtn');
+      const modeCameraBtn = document.getElementById('modeCameraBtn');
+      const contactWrap = document.getElementById('contactWrap');
+      const sightlineWrap = document.getElementById('sightlineWrap');
+      const sightlineVideo = document.getElementById('sightlineVideo');
+      const sightlineCanvas = document.getElementById('sightlineCanvas');
+      const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+      const sightlineAngleLine = document.getElementById('sightlineAngleLine');
+      const sightPitchVal = document.getElementById('sightPitchVal');
+      const sightDegVal = document.getElementById('sightDegVal');
+      const startCameraBtn = document.getElementById('startCameraBtn');
+
       const enableSensorBtn = document.getElementById('enableSensorBtn');
       const freezeBtn = document.getElementById('freezeBtn');
       const axisBetaBtn = document.getElementById('axisBetaBtn');
@@ -1118,6 +1646,9 @@
       const liveDegVal = document.getElementById('liveDegVal');
       const levelBubble = document.getElementById('levelBubble');
 
+      let pitchMode = 'contact'; // 'contact' | 'camera'
+      let cameraStream = null;
+      let cameraActive = false;
       let sensorActive = false;
       let listenerAttached = false;
       let frozen = false;
@@ -1125,6 +1656,58 @@
       let smoothedAngle = null;
       let hasReceivedReading = false;
       let fallbackTimer = null;
+
+      function stopCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          cameraStream = null;
+        }
+        sightlineVideo.srcObject = null;
+        sightlineCanvas.classList.remove('frozen-show');
+        cameraPlaceholder.classList.remove('hidden');
+        cameraActive = false;
+        startCameraBtn.textContent = 'Start Camera';
+        startCameraBtn.disabled = false;
+        if (pitchMode === 'camera' && frozen) {
+          frozen = false;
+          freezeBtn.textContent = 'Freeze';
+          freezeBtn.classList.remove('frozen');
+        }
+        if (pitchMode === 'camera' && !sensorActive) {
+          freezeBtn.disabled = true;
+        }
+      }
+
+      function setPitchMode(nextMode) {
+        pitchMode = nextMode;
+        const isCamera = pitchMode === 'camera';
+
+        modeContactBtn.classList.toggle('active', !isCamera);
+        modeCameraBtn.classList.toggle('active', isCamera);
+        contactWrap.classList.toggle('hidden', isCamera);
+        sightlineWrap.classList.toggle('active', isCamera);
+
+        enableSensorBtn.style.display = isCamera ? 'none' : '';
+        startCameraBtn.style.display = isCamera ? '' : 'none';
+
+        if (!isCamera) {
+          stopCamera();
+          setAxis('beta');
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = sensorActive
+            ? 'Live tilt active. Tap Freeze to lock the reading on a rafter.'
+            : 'Tap Enable Sensor and lay your phone along a rafter or roof plane.';
+          freezeBtn.disabled = !sensorActive;
+        } else {
+          setAxis('gamma');
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = 'Tap Start Camera to sight a gable or roofline with the live angle overlay.';
+          freezeBtn.disabled = !(cameraActive || sensorActive);
+        }
+      }
+
+      modeContactBtn.addEventListener('click', () => setPitchMode('contact'));
+      modeCameraBtn.addEventListener('click', () => setPitchMode('camera'));
 
       function getSensorBlockedMessage(reason) {
         if (isIOSSafari()) {
@@ -1157,19 +1740,23 @@
         freezeBtn.textContent = 'Freeze';
         freezeBtn.classList.remove('frozen');
         sensorMsg.classList.remove('error');
-        sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+        sensorMsg.textContent = pitchMode === 'camera'
+          ? 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.'
+          : 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
       }
 
       function setSensorErrorUI(message) {
         sensorActive = false;
-        frozen = false;
+        if (!cameraActive) {
+          frozen = false;
+          freezeBtn.disabled = true;
+          freezeBtn.textContent = 'Freeze';
+          freezeBtn.classList.remove('frozen');
+        }
         sensorBadge.textContent = 'Blocked';
         sensorBadge.className = 'sensor-badge frozen';
         enableSensorBtn.textContent = 'Enable Sensor';
         enableSensorBtn.disabled = false;
-        freezeBtn.disabled = true;
-        freezeBtn.textContent = 'Freeze';
-        freezeBtn.classList.remove('frozen');
         sensorMsg.classList.add('error');
         sensorMsg.textContent = message;
       }
@@ -1191,14 +1778,18 @@
         if (normalized < -90) normalized = -180 - normalized;
 
         const absDeg = Math.abs(normalized);
-        liveDegVal.textContent = normalized.toFixed(1) + '°';
+        const degText = normalized.toFixed(1) + '°';
+        const pitchText = absDeg >= 89.5
+          ? '∞'
+          : (12 * Math.tan((absDeg * Math.PI) / 180)).toFixed(1);
 
-        if (absDeg >= 89.5) {
-          livePitchVal.textContent = '∞';
-        } else {
-          const pitch = 12 * Math.tan((absDeg * Math.PI) / 180);
-          livePitchVal.textContent = pitch.toFixed(1);
-        }
+        liveDegVal.textContent = degText;
+        livePitchVal.textContent = pitchText;
+
+        // Camera Sightline overlay readout + rotating green angle line
+        sightPitchVal.textContent = pitchText + ' / 12';
+        sightDegVal.textContent = degText;
+        sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + normalized.toFixed(1) + 'deg)';
 
         // Level bubble clamped to ±30°
         const maxBubbleDeg = 30;
@@ -1249,7 +1840,7 @@
         sensorBadge.className = 'sensor-badge';
         enableSensorBtn.textContent = 'Sensor Active';
         enableSensorBtn.disabled = true;
-        freezeBtn.disabled = true;
+        freezeBtn.disabled = !cameraActive;
         freezeBtn.textContent = 'Freeze';
         freezeBtn.classList.remove('frozen');
         sensorMsg.classList.remove('error');
@@ -1264,7 +1855,7 @@
         }, 1800);
       }
 
-      enableSensorBtn.addEventListener('click', async () => {
+      async function requestAndStartSensor() {
         if (typeof DeviceOrientationEvent === 'undefined') {
           setSensorErrorUI(getSensorBlockedMessage('no-data'));
           return;
@@ -1284,23 +1875,78 @@
         } else {
           startListening();
         }
+      }
+
+      enableSensorBtn.addEventListener('click', requestAndStartSensor);
+
+      startCameraBtn.addEventListener('click', async () => {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          sensorMsg.classList.add('error');
+          sensorMsg.textContent = 'Camera access is not supported in this browser (requires HTTPS).';
+          return;
+        }
+
+        // Request motion permission in the same user gesture for iOS Safari
+        if (!hasReceivedReading) {
+          requestAndStartSensor();
+        }
+
+        try {
+          stopCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          cameraStream = stream;
+          sightlineVideo.srcObject = stream;
+          await sightlineVideo.play().catch(() => {});
+          cameraPlaceholder.classList.add('hidden');
+          cameraActive = true;
+          startCameraBtn.textContent = 'Camera Active';
+          startCameraBtn.disabled = true;
+          freezeBtn.disabled = false;
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = 'Align the green line with the roof edge, then tap Freeze.';
+        } catch (err) {
+          sensorMsg.classList.add('error');
+          sensorMsg.textContent = 'Camera blocked or unavailable. Allow Camera permission in your browser settings, then tap Start Camera again.';
+        }
       });
 
+      function freezeCameraFrame() {
+        if (!cameraActive || !sightlineVideo.videoWidth) return;
+        sightlineCanvas.width = sightlineVideo.videoWidth;
+        sightlineCanvas.height = sightlineVideo.videoHeight;
+        const ctx = sightlineCanvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(sightlineVideo, 0, 0, sightlineCanvas.width, sightlineCanvas.height);
+          sightlineCanvas.classList.add('frozen-show');
+        }
+      }
+
       freezeBtn.addEventListener('click', () => {
-        if (!sensorActive) return;
+        if (!sensorActive && !cameraActive) return;
         frozen = !frozen;
         if (frozen) {
-          freezeBtn.textContent = 'Resume';
+          if (pitchMode === 'camera') {
+            freezeCameraFrame();
+          }
+          freezeBtn.textContent = pitchMode === 'camera' ? 'Unfreeze' : 'Resume';
           freezeBtn.classList.add('frozen');
           sensorBadge.textContent = 'Frozen';
           sensorBadge.className = 'sensor-badge frozen';
-          sensorMsg.textContent = 'Reading locked. Tap Resume to return to live tilt.';
+          sensorMsg.textContent = pitchMode === 'camera'
+            ? 'Frame and reading locked. Tap Unfreeze to resume.'
+            : 'Reading locked. Tap Resume to return to live tilt.';
         } else {
+          sightlineCanvas.classList.remove('frozen-show');
           freezeBtn.textContent = 'Freeze';
           freezeBtn.classList.remove('frozen');
-          sensorBadge.textContent = 'Live';
-          sensorBadge.className = 'sensor-badge live';
-          sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+          sensorBadge.textContent = hasReceivedReading ? 'Live' : 'Waiting';
+          sensorBadge.className = hasReceivedReading ? 'sensor-badge live' : 'sensor-badge';
+          sensorMsg.textContent = pitchMode === 'camera'
+            ? 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.'
+            : 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
         }
       });
 
@@ -1377,32 +2023,43 @@
       const ventState = {
         low: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }],
         high: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }],
-        gable: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }]
+        gable: [{ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' }],
+        planned: [{ preset: 'none', group: 'high', qty: 1, lf: '', w: '', h: '', sqft: '' }]
       };
 
+      const PLANNED_GROUPS = [
+        { key: 'low', label: 'Low / Intake (Soffit)' },
+        { key: 'high', label: 'High / Exhaust (Roof)' },
+        { key: 'gable', label: 'Gable Vents' }
+      ];
+
       const atticArea = document.getElementById('atticArea');
-      const newVentNfa = document.getElementById('newVentNfa');
       const codeRatio = document.getElementById('codeRatio');
 
       const lowRowsEl = document.getElementById('lowRows');
       const highRowsEl = document.getElementById('highRows');
       const gableRowsEl = document.getElementById('gableRows');
+      const plannedRowsEl = document.getElementById('plannedRows');
       const subLowVal = document.getElementById('subLowVal');
       const subHighVal = document.getElementById('subHighVal');
       const subGableVal = document.getElementById('subGableVal');
+      const existingTotalCardVal = document.getElementById('existingTotalCardVal');
+      const subPlannedVal = document.getElementById('subPlannedVal');
 
       const appliedRuleBadge = document.getElementById('appliedRuleBadge');
       const autoStatusLine = document.getElementById('autoStatusLine');
-      const outRule = document.getElementById('outRule');
-      const outTotalReq = document.getElementById('outTotalReq');
       const outTargetLow = document.getElementById('outTargetLow');
       const outTargetHigh = document.getElementById('outTargetHigh');
-      const outExisting = document.getElementById('outExisting');
-      const outCodeStatus = document.getElementById('outCodeStatus');
       const outLowNeeded = document.getElementById('outLowNeeded');
       const outHighNeeded = document.getElementById('outHighNeeded');
-      const outVentsCount = document.getElementById('outVentsCount');
       const nfaRuleNote = document.getElementById('nfaRuleNote');
+
+      const barNeededVal = document.getElementById('barNeededVal');
+      const barNeededRule = document.getElementById('barNeededRule');
+      const barExistingVal = document.getElementById('barExistingVal');
+      const barPlannedTile = document.getElementById('barPlannedTile');
+      const barPlannedVal = document.getElementById('barPlannedVal');
+      const barPlannedStatus = document.getElementById('barPlannedStatus');
 
       function toNonNeg(v) {
         const n = parseFloat(v);
@@ -1630,6 +2287,171 @@
         });
       }
 
+      function renderPlannedRows() {
+        plannedRowsEl.innerHTML = '';
+        const rows = ventState.planned;
+
+        rows.forEach((row, idx) => {
+          const effGroup = row.group || 'high';
+          const preset = getPreset(effGroup, row.preset);
+          const rowEl = document.createElement('div');
+          rowEl.className = 'vent-row';
+
+          const topEl = document.createElement('div');
+          topEl.className = 'vent-row-top';
+
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', 'Planned vent preset');
+
+          const noneOpt = document.createElement('option');
+          noneOpt.value = 'high:none';
+          noneOpt.textContent = 'None (0.00)';
+          if (row.preset === 'none') noneOpt.selected = true;
+          select.appendChild(noneOpt);
+
+          PLANNED_GROUPS.forEach((pg) => {
+            const og = document.createElement('optgroup');
+            og.label = pg.label;
+            VENT_PRESETS[pg.key].forEach((p) => {
+              if (p.id === 'none') return;
+              const opt = document.createElement('option');
+              opt.value = pg.key + ':' + p.id;
+              opt.textContent = p.label;
+              if (row.group === pg.key && row.preset === p.id) opt.selected = true;
+              og.appendChild(opt);
+            });
+            select.appendChild(og);
+          });
+
+          select.addEventListener('change', () => {
+            const parts = select.value.split(':');
+            row.group = parts[0];
+            row.preset = parts[1];
+            const nextPreset = getPreset(row.group, row.preset);
+            if ((nextPreset.type === 'qty' || nextPreset.type === 'wh') && toNonNeg(row.qty) === 0) {
+              row.qty = 1;
+            }
+            renderPlannedRows();
+            updateNfaCalc();
+          });
+
+          topEl.appendChild(select);
+
+          if (rows.length > 1) {
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'btn-remove-row';
+            rmBtn.textContent = '×';
+            rmBtn.setAttribute('aria-label', 'Remove planned vent row');
+            rmBtn.addEventListener('click', () => {
+              rows.splice(idx, 1);
+              renderPlannedRows();
+              updateNfaCalc();
+            });
+            topEl.appendChild(rmBtn);
+          }
+
+          rowEl.appendChild(topEl);
+
+          if (preset.type !== 'none') {
+            const ctrlEl = document.createElement('div');
+            ctrlEl.className = 'vent-row-controls';
+
+            const outSpan = document.createElement('span');
+            outSpan.className = 'row-nfa-out';
+            const refreshRowOut = () => {
+              outSpan.textContent = '= ' + calcRowNfa(effGroup, row).toFixed(2) + ' sq ft';
+              updateNfaCalc();
+            };
+
+            if (preset.type === 'qty') {
+              ctrlEl.appendChild(createStepper(row, refreshRowOut));
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'lf') {
+              const grp = document.createElement('div');
+              grp.className = 'inline-input-group';
+              const inp = document.createElement('input');
+              inp.type = 'number';
+              inp.inputMode = 'decimal';
+              inp.min = '0';
+              inp.step = 'any';
+              inp.placeholder = 'Linear ft';
+              inp.value = row.lf;
+              inp.addEventListener('input', () => {
+                row.lf = inp.value;
+                refreshRowOut();
+              });
+              const unit = document.createElement('span');
+              unit.className = 'unit-lbl';
+              unit.textContent = 'lin ft';
+              grp.appendChild(inp);
+              grp.appendChild(unit);
+              ctrlEl.appendChild(grp);
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'wh') {
+              const whWrap = document.createElement('div');
+              whWrap.className = 'wh-grid';
+
+              const wInp = document.createElement('input');
+              wInp.type = 'number';
+              wInp.inputMode = 'decimal';
+              wInp.min = '0';
+              wInp.step = 'any';
+              wInp.placeholder = 'W (in)';
+              wInp.value = row.w;
+              wInp.addEventListener('input', () => {
+                row.w = wInp.value;
+                refreshRowOut();
+              });
+
+              const hInp = document.createElement('input');
+              hInp.type = 'number';
+              hInp.inputMode = 'decimal';
+              hInp.min = '0';
+              hInp.step = 'any';
+              hInp.placeholder = 'H (in)';
+              hInp.value = row.h;
+              hInp.addEventListener('input', () => {
+                row.h = hInp.value;
+                refreshRowOut();
+              });
+
+              whWrap.appendChild(wInp);
+              whWrap.appendChild(hInp);
+              whWrap.appendChild(createStepper(row, refreshRowOut));
+              ctrlEl.appendChild(whWrap);
+              ctrlEl.appendChild(outSpan);
+            } else if (preset.type === 'sqft') {
+              const grp = document.createElement('div');
+              grp.className = 'inline-input-group';
+              const inp = document.createElement('input');
+              inp.type = 'number';
+              inp.inputMode = 'decimal';
+              inp.min = '0';
+              inp.step = '0.01';
+              inp.placeholder = 'Exact NFA';
+              inp.value = row.sqft;
+              inp.addEventListener('input', () => {
+                row.sqft = inp.value;
+                refreshRowOut();
+              });
+              const unit = document.createElement('span');
+              unit.className = 'unit-lbl';
+              unit.textContent = 'sq ft';
+              grp.appendChild(inp);
+              grp.appendChild(unit);
+              ctrlEl.appendChild(grp);
+              ctrlEl.appendChild(outSpan);
+            }
+
+            outSpan.textContent = '= ' + calcRowNfa(effGroup, row).toFixed(2) + ' sq ft';
+            rowEl.appendChild(ctrlEl);
+          }
+
+          plannedRowsEl.appendChild(rowEl);
+        });
+      }
+
       document.getElementById('addLowBtn').addEventListener('click', () => {
         ventState.low.push({ preset: 'none', qty: 1, lf: '', w: '', h: '', sqft: '' });
         renderGroupRows('low', lowRowsEl);
@@ -1645,29 +2467,53 @@
         renderGroupRows('gable', gableRowsEl);
         updateNfaCalc();
       });
+      document.getElementById('addPlannedBtn').addEventListener('click', () => {
+        ventState.planned.push({ preset: 'none', group: 'high', qty: 1, lf: '', w: '', h: '', sqft: '' });
+        renderPlannedRows();
+        updateNfaCalc();
+      });
 
       function sumGroup(group) {
         return ventState[group].reduce((sum, r) => sum + calcRowNfa(group, r), 0);
       }
 
+      function sumPlannedBySide() {
+        const totals = { low: 0, high: 0, gable: 0 };
+        ventState.planned.forEach((r) => {
+          const g = r.group || 'high';
+          totals[g] += calcRowNfa(g, r);
+        });
+        return totals;
+      }
+
       function updateNfaCalc() {
         const area = numVal(atticArea);
-        const ventEach = numVal(newVentNfa);
         const ratioMode = codeRatio.value;
 
-        const rawLow = sumGroup('low');
-        const rawHigh = sumGroup('high');
-        const rawGable = sumGroup('gable');
+        const exLow = sumGroup('low');
+        const exHigh = sumGroup('high');
+        const exGable = sumGroup('gable');
+        const totalExisting = exLow + exHigh + exGable;
 
-        subLowVal.textContent = fmtSqFt(rawLow);
-        subHighVal.textContent = fmtSqFt(rawHigh);
-        subGableVal.textContent = fmtSqFt(rawGable);
+        const planned = sumPlannedBySide();
+        const totalPlannedNew = planned.low + planned.high + planned.gable;
+
+        const rawLow = exLow + planned.low;
+        const rawHigh = exHigh + planned.high;
+        const rawGable = exGable + planned.gable;
+        const totalPlannedAll = totalExisting + totalPlannedNew;
+
+        subLowVal.textContent = fmtSqFt(exLow);
+        subHighVal.textContent = fmtSqFt(exHigh);
+        subGableVal.textContent = fmtSqFt(exGable);
+        existingTotalCardVal.textContent = fmtSqFt(totalExisting);
+        subPlannedVal.textContent = fmtSqFt(totalPlannedNew);
 
         const hasLow = rawLow > 0;
         const hasHigh = rawHigh > 0;
         const hasGable = rawGable > 0;
 
-        // Auto-detect rule & gable pairing
+        // Auto-detect rule & gable pairing on combined (existing + planned) system
         let divisor = 150;
         let effLow = rawLow;
         let effHigh = rawHigh;
@@ -1709,7 +2555,7 @@
           statusLine = 'Auto 1:150 — Low/intake vents only';
         } else {
           divisor = 150;
-          statusLine = 'Auto 1:150 — No existing vents entered';
+          statusLine = 'Auto 1:150 — No vents entered';
         }
 
         if (ratioMode === '300') {
@@ -1721,9 +2567,9 @@
         }
 
         const ruleLabel = '1:' + divisor;
+        const badgePrefix = ratioMode === 'auto' ? 'Auto ' : 'Forced ';
         const totalReq = area / divisor;
-        const totalExisting = rawLow + rawHigh + rawGable;
-        const rawTotalShort = Math.max(0, totalReq - totalExisting);
+        const rawTotalShort = Math.max(0, totalReq - totalPlannedAll);
         const meetsTotal = rawTotalShort <= TOLERANCE_SQFT;
 
         let targetLow;
@@ -1760,24 +2606,11 @@
         const lowShort = rawLowNeed <= TOLERANCE_SQFT ? 0 : rawLowNeed;
         const highShort = rawHighNeed <= TOLERANCE_SQFT ? 0 : rawHighNeed;
 
-        const lowVents = (ventEach > 0 && lowShort > 0) ? Math.ceil(lowShort / ventEach) : 0;
-        const highVents = (ventEach > 0 && highShort > 0) ? Math.ceil(highShort / ventEach) : 0;
-
-        appliedRuleBadge.textContent = ruleLabel;
+        appliedRuleBadge.textContent = badgePrefix + ruleLabel;
+        appliedRuleBadge.className = 'rule-badge ' + (divisor === 300 ? 'r300' : 'r150');
         autoStatusLine.textContent = statusLine;
-        outRule.textContent = ruleLabel;
-        outTotalReq.textContent = fmtSqFt(totalReq);
         outTargetLow.textContent = fmtSqFt(targetLow);
         outTargetHigh.textContent = fmtSqFt(targetHigh);
-        outExisting.textContent = fmtSqFt(totalExisting);
-
-        if (meetsTotal) {
-          outCodeStatus.textContent = rawTotalShort > 0 ? 'Good ✓ (tol.)' : 'Good ✓';
-          outCodeStatus.className = 'v status-good';
-        } else {
-          outCodeStatus.textContent = '+' + fmtSqFt(rawTotalShort);
-          outCodeStatus.className = 'v status-short';
-        }
 
         if (lowShort === 0) {
           outLowNeeded.textContent = 'Good ✓';
@@ -1795,11 +2628,24 @@
           outHighNeeded.className = 'v status-short';
         }
 
-        outVentsCount.textContent = lowVents + ' Low / ' + highVents + ' High';
         nfaRuleNote.textContent = note;
+
+        // Sticky Bottom Summary Bar
+        barNeededVal.textContent = totalReq.toFixed(2);
+        barNeededRule.textContent = 'sq ft • ' + ruleLabel;
+        barExistingVal.textContent = totalExisting.toFixed(2);
+        barPlannedVal.textContent = totalPlannedAll.toFixed(2);
+
+        if (meetsTotal) {
+          barPlannedTile.className = 'sum-tile planned-pass';
+          barPlannedStatus.textContent = rawTotalShort > 0 ? 'PASS ✓ (tol.)' : 'PASS ✓';
+        } else {
+          barPlannedTile.className = 'sum-tile planned-short';
+          barPlannedStatus.textContent = 'Short ' + rawTotalShort.toFixed(2) + ' sq ft';
+        }
       }
 
-      [atticArea, newVentNfa, codeRatio].forEach((el) => {
+      [atticArea, codeRatio].forEach((el) => {
         el.addEventListener('input', updateNfaCalc);
         el.addEventListener('change', updateNfaCalc);
       });
@@ -1807,6 +2653,7 @@
       renderGroupRows('low', lowRowsEl);
       renderGroupRows('high', highRowsEl);
       renderGroupRows('gable', gableRowsEl);
+      renderPlannedRows();
       updateNfaCalc();
     })();
   </script>
