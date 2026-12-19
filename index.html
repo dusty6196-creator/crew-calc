@@ -1282,13 +1282,57 @@
     }
 
     .cal-row {
-      display: none;
+      display: flex;
       gap: 8px;
       margin-top: 10px;
     }
 
-    .cal-row.active {
+    .badge-group {
       display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stability-badge {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stability-badge.steady {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .stability-badge.moving {
+      display: inline-block;
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .contact-cal-badge {
+      display: none;
+      margin-top: 6px;
+      background: rgba(20, 83, 45, 0.72);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contact-cal-badge.visible {
+      display: inline-block;
     }
 
     .cal-row .btn-cal {
@@ -1368,7 +1412,10 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Pitch Sensor</h2>
-          <span id="sensorBadge" class="sensor-badge">Idle</span>
+          <div class="badge-group">
+            <span id="stabilityBadge" class="stability-badge">MOVING</span>
+            <span id="sensorBadge" class="sensor-badge">Idle</span>
+          </div>
         </div>
 
         <div class="mode-toggle" role="group" aria-label="PitchPad mode">
@@ -1382,6 +1429,7 @@
               <span id="livePitchVal">--.-</span><span class="unit">/ 12</span>
             </div>
             <div class="pitch-sub" id="liveDegVal">--.-°</div>
+            <div><span id="contactCalBadge" class="contact-cal-badge">Cal: 0.0°</span></div>
           </div>
 
           <div class="level-wrap">
@@ -1416,10 +1464,12 @@
           </div>
         </div>
 
-        <div id="axisLabelNote" class="axis-label-note" style="display:none;">Tilt Axis</div>
-        <div class="axis-row" role="group" aria-label="Tilt axis">
-          <button id="axisBetaBtn" class="axis-btn active" type="button">Back-to-Front (Beta)</button>
-          <button id="axisGammaBtn" class="axis-btn" type="button">Side-to-Side (Gamma)</button>
+        <div id="contactOrientWrap">
+          <div class="axis-label-note">Phone Orientation</div>
+          <div class="axis-row" role="group" aria-label="Contact orientation">
+            <button id="orientBackBtn" class="axis-btn active" type="button">Back Flat</button>
+            <button id="orientEdgeBtn" class="axis-btn" type="button">Side Edge</button>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -1677,7 +1727,7 @@
       tabBtnPitch.addEventListener('click', () => switchTab('pitch'));
       tabBtnNfa.addEventListener('click', () => switchTab('nfa'));
 
-      // --- 4. PitchPad: Phone Sensor & Camera Sightline ---
+      // --- 4. PitchPad: Gravity Inclinometer (devicemotion) & Camera Sightline ---
       const modeContactBtn = document.getElementById('modeContactBtn');
       const modeCameraBtn = document.getElementById('modeCameraBtn');
       const contactWrap = document.getElementById('contactWrap');
@@ -1690,86 +1740,225 @@
       const sightDegVal = document.getElementById('sightDegVal');
       const startCameraBtn = document.getElementById('startCameraBtn');
       const calBadge = document.getElementById('calBadge');
+      const contactCalBadge = document.getElementById('contactCalBadge');
       const calRow = document.getElementById('calRow');
       const calibrateBtn = document.getElementById('calibrateBtn');
       const resetCalBtn = document.getElementById('resetCalBtn');
-      const axisLabelNote = document.getElementById('axisLabelNote');
+      const contactOrientWrap = document.getElementById('contactOrientWrap');
+      const orientBackBtn = document.getElementById('orientBackBtn');
+      const orientEdgeBtn = document.getElementById('orientEdgeBtn');
 
       const enableSensorBtn = document.getElementById('enableSensorBtn');
       const freezeBtn = document.getElementById('freezeBtn');
-      const axisBetaBtn = document.getElementById('axisBetaBtn');
-      const axisGammaBtn = document.getElementById('axisGammaBtn');
       const sensorBadge = document.getElementById('sensorBadge');
+      const stabilityBadge = document.getElementById('stabilityBadge');
       const sensorMsg = document.getElementById('sensorMsg');
       const livePitchVal = document.getElementById('livePitchVal');
       const liveDegVal = document.getElementById('liveDegVal');
       const levelBubble = document.getElementById('levelBubble');
 
-      const CAL_KEY = 'crewCalcCameraZeroOffset';
-      let cameraZeroOffset = 0;
-      let hasCameraCal = false;
-      try {
-        const savedCal = localStorage.getItem(CAL_KEY);
-        if (savedCal !== null) {
-          const parsedCal = parseFloat(savedCal);
-          if (!Number.isNaN(parsedCal)) {
-            cameraZeroOffset = parsedCal;
-            hasCameraCal = true;
+      const CAM_CAL_KEY = 'crewCalcCameraZeroOffset';
+      const CONTACT_CAL_KEY = 'crewCalcContactZeroOffset';
+      const EMA_ALPHA = 0.12;
+      const RENDER_INTERVAL_MS = 80; // ~12.5 fps digital level cadence
+
+      function loadOffset(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw !== null) {
+            const val = parseFloat(raw);
+            if (!Number.isNaN(val)) return { value: val, active: true };
           }
-        }
-      } catch (e) { /* ignore storage errors */ }
+        } catch (e) { /* ignore storage errors */ }
+        return { value: 0, active: false };
+      }
+
+      function saveOffset(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function clearOffset(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      const camCalInit = loadOffset(CAM_CAL_KEY);
+      const contactCalInit = loadOffset(CONTACT_CAL_KEY);
+
+      let cameraZeroOffset = camCalInit.value;
+      let hasCameraCal = camCalInit.active;
+      let contactZeroOffset = contactCalInit.value;
+      let hasContactCal = contactCalInit.active;
 
       let pitchMode = 'contact'; // 'contact' | 'camera'
+      let contactOrient = 'back'; // 'back' (Back Flat) | 'edge' (Side Edge)
       let cameraStream = null;
       let cameraActive = false;
       let sensorActive = false;
       let listenerAttached = false;
       let frozen = false;
-      let axis = 'beta';
-      let smoothedAngle = null;
-      let latestRawAngle = null;
       let hasReceivedReading = false;
       let fallbackTimer = null;
 
+      // Smoothed gravity vector (m/s²)
+      let sx = null;
+      let sy = null;
+      let sz = null;
+      let prevRawDeg = null;
+      let lastRawDeg = null;
+      let lastAdjDeg = null;
+      let isSteady = false;
+      let lastRenderTime = 0;
+      let uprightWarning = false;
+
       function updateCalUI() {
+        const activeHasCal = pitchMode === 'camera' ? hasCameraCal : hasContactCal;
+        resetCalBtn.classList.toggle('visible', activeHasCal);
+
         if (hasCameraCal) {
           const sign = cameraZeroOffset > 0 ? '+' : '';
           calBadge.textContent = 'Cal: ' + sign + cameraZeroOffset.toFixed(1) + '°';
           calBadge.classList.add('visible');
-          resetCalBtn.classList.add('visible');
         } else {
           calBadge.textContent = 'ZEROED';
           calBadge.classList.remove('visible');
-          resetCalBtn.classList.remove('visible');
+        }
+
+        if (hasContactCal) {
+          const sign = contactZeroOffset > 0 ? '+' : '';
+          contactCalBadge.textContent = 'Cal: ' + sign + contactZeroOffset.toFixed(1) + '°';
+          contactCalBadge.classList.add('visible');
+        } else {
+          contactCalBadge.classList.remove('visible');
         }
       }
       updateCalUI();
 
+      function computeAnglesFromVector() {
+        if (sx === null || sy === null || sz === null) return null;
+
+        let rawDeg = 0;
+        let warnUpright = false;
+
+        if (pitchMode === 'camera') {
+          if (Math.hypot(sx, sy) < 3.0) {
+            warnUpright = true;
+            return { rawDeg: lastRawDeg, adjDeg: lastAdjDeg, warnUpright: true };
+          }
+          const signY = sy < 0 ? -1 : 1;
+          rawDeg = Math.atan2(sx * signY, Math.abs(sy)) * (180 / Math.PI);
+          return {
+            rawDeg,
+            adjDeg: rawDeg - cameraZeroOffset,
+            warnUpright: false
+          };
+        }
+
+        if (contactOrient === 'back') {
+          const signZ = sz < 0 ? -1 : 1;
+          rawDeg = Math.atan2(sy * signZ, Math.abs(sz)) * (180 / Math.PI);
+        } else {
+          const signX = sx < 0 ? -1 : 1;
+          rawDeg = Math.atan2(sy * signX, Math.abs(sx)) * (180 / Math.PI);
+        }
+
+        return {
+          rawDeg,
+          adjDeg: rawDeg - contactZeroOffset,
+          warnUpright
+        };
+      }
+
+      function formatHalfDeg(deg) {
+        const rounded = Math.round(deg * 2) / 2;
+        return rounded.toFixed(1);
+      }
+
+      function renderPitchDisplay(force) {
+        if (lastAdjDeg === null || Number.isNaN(lastAdjDeg)) return;
+        const now = performance.now();
+        if (!force && now - lastRenderTime < RENDER_INTERVAL_MS) return;
+        lastRenderTime = now;
+
+        // Clamp magnitude to 0°–75° to avoid huge spikes near vertical
+        const signedClamped = Math.max(-75, Math.min(75, lastAdjDeg));
+        const absClamped = Math.abs(signedClamped);
+        const pitch = Math.tan((absClamped * Math.PI) / 180) * 12;
+        const pitchStr = pitch.toFixed(1);
+        const degStr = formatHalfDeg(signedClamped) + '°';
+
+        if (pitchMode === 'camera') {
+          sightPitchVal.textContent = pitchStr + ' / 12';
+          sightDegVal.textContent = (signedClamped > 0 ? '+' : '') + degStr;
+          sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + signedClamped.toFixed(1) + 'deg)';
+        } else {
+          livePitchVal.textContent = pitchStr;
+          liveDegVal.textContent = degStr;
+          const maxBubbleDeg = 30;
+          const bubbleClamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, signedClamped));
+          const pct = 50 + (bubbleClamped / maxBubbleDeg) * 44;
+          levelBubble.style.left = pct.toFixed(2) + '%';
+          levelBubble.classList.toggle('is-level', absClamped <= 0.6);
+        }
+
+        if (hasReceivedReading && !frozen) {
+          stabilityBadge.textContent = isSteady ? 'STEADY' : 'MOVING';
+          stabilityBadge.className = 'stability-badge ' + (isSteady ? 'steady' : 'moving');
+        }
+      }
+
       calibrateBtn.addEventListener('click', () => {
-        if (latestRawAngle === null || Number.isNaN(latestRawAngle)) {
+        const current = computeAnglesFromVector();
+        if (!current || current.rawDeg === null || Number.isNaN(current.rawDeg)) {
           sensorMsg.classList.add('error');
           sensorMsg.textContent = 'Wait for live motion readings before tapping Calibrate / Zero.';
           return;
         }
-        cameraZeroOffset = latestRawAngle;
-        hasCameraCal = true;
-        try {
-          localStorage.setItem(CAL_KEY, String(cameraZeroOffset));
-        } catch (e) { /* ignore storage errors */ }
+        if (current.warnUpright) {
+          sensorMsg.classList.add('error');
+          sensorMsg.textContent = 'Hold phone more upright before calibrating Camera Sightline.';
+          return;
+        }
+
+        if (pitchMode === 'camera') {
+          cameraZeroOffset = current.rawDeg;
+          hasCameraCal = true;
+          saveOffset(CAM_CAL_KEY, cameraZeroOffset);
+          lastAdjDeg = 0;
+        } else {
+          contactZeroOffset = current.rawDeg;
+          hasContactCal = true;
+          saveOffset(CONTACT_CAL_KEY, contactZeroOffset);
+          lastAdjDeg = 0;
+        }
+
+        lastRawDeg = current.rawDeg;
         updateCalUI();
-        updateSensorUI(smoothedAngle !== null ? smoothedAngle : latestRawAngle);
+        renderPitchDisplay(true);
         sensorMsg.classList.remove('error');
-        sensorMsg.textContent = 'Zeroed at current position (offset ' + cameraZeroOffset.toFixed(1) + '°). Aim at roofline.';
+        sensorMsg.textContent = 'Zeroed at current position (offset ' + current.rawDeg.toFixed(1) + '°).';
       });
 
       resetCalBtn.addEventListener('click', () => {
-        cameraZeroOffset = 0;
-        hasCameraCal = false;
-        try {
-          localStorage.removeItem(CAL_KEY);
-        } catch (e) { /* ignore storage errors */ }
+        if (pitchMode === 'camera') {
+          cameraZeroOffset = 0;
+          hasCameraCal = false;
+          clearOffset(CAM_CAL_KEY);
+        } else {
+          contactZeroOffset = 0;
+          hasContactCal = false;
+          clearOffset(CONTACT_CAL_KEY);
+        }
         updateCalUI();
-        if (smoothedAngle !== null) updateSensorUI(smoothedAngle);
+        const current = computeAnglesFromVector();
+        if (current && current.adjDeg !== null) {
+          lastRawDeg = current.rawDeg;
+          lastAdjDeg = current.adjDeg;
+          renderPitchDisplay(true);
+        }
         sensorMsg.classList.remove('error');
         sensorMsg.textContent = 'Calibration cleared. Hold phone level and tap Calibrate / Zero.';
       });
@@ -1795,6 +1984,22 @@
         }
       }
 
+      function setContactOrient(nextOrient) {
+        contactOrient = nextOrient;
+        orientBackBtn.classList.toggle('active', contactOrient === 'back');
+        orientEdgeBtn.classList.toggle('active', contactOrient === 'edge');
+        prevRawDeg = null;
+        const current = computeAnglesFromVector();
+        if (current && current.adjDeg !== null && !frozen) {
+          lastRawDeg = current.rawDeg;
+          lastAdjDeg = current.adjDeg;
+          renderPitchDisplay(true);
+        }
+      }
+
+      orientBackBtn.addEventListener('click', () => setContactOrient('back'));
+      orientEdgeBtn.addEventListener('click', () => setContactOrient('edge'));
+
       function setPitchMode(nextMode) {
         pitchMode = nextMode;
         const isCamera = pitchMode === 'camera';
@@ -1806,26 +2011,29 @@
 
         enableSensorBtn.style.display = isCamera ? 'none' : '';
         startCameraBtn.style.display = isCamera ? '' : 'none';
-        calRow.classList.toggle('active', isCamera);
-        axisLabelNote.style.display = isCamera ? '' : 'none';
+        contactOrientWrap.style.display = isCamera ? 'none' : '';
+        prevRawDeg = null;
+        uprightWarning = false;
 
         if (!isCamera) {
           stopCamera();
-          axisBetaBtn.textContent = 'Back-to-Front (Beta)';
-          axisGammaBtn.textContent = 'Side-to-Side (Gamma)';
-          setAxis('beta');
           sensorMsg.classList.remove('error');
           sensorMsg.textContent = sensorActive
-            ? 'Live tilt active. Tap Freeze to lock the reading on a rafter.'
+            ? 'Live inclinometer active. Tap Freeze to lock the reading.'
             : 'Tap Enable Sensor and lay your phone along a rafter or roof plane.';
           freezeBtn.disabled = !sensorActive;
         } else {
-          axisGammaBtn.textContent = 'Gamma (Side Tilt)';
-          axisBetaBtn.textContent = 'Beta (Front Tilt)';
-          setAxis('gamma');
           sensorMsg.classList.remove('error');
-          sensorMsg.textContent = 'Tap Start Camera, hold level, and tap Calibrate / Zero to dial in.';
+          sensorMsg.textContent = 'Tap Start Camera, hold upright facing the gable, and align the green line.';
           freezeBtn.disabled = !(cameraActive || sensorActive);
+        }
+
+        updateCalUI();
+        const current = computeAnglesFromVector();
+        if (current && current.adjDeg !== null && !current.warnUpright) {
+          lastRawDeg = current.rawDeg;
+          lastAdjDeg = current.adjDeg;
+          renderPitchDisplay(true);
         }
       }
 
@@ -1838,11 +2046,11 @@
             return 'Motion permission denied. Allow access in Settings > Safari > Motion & Orientation Access, then tap Enable Sensor again.';
           }
           if (reason === 'error') {
-            return 'Could not request sensor permission. Ensure you are on HTTPS and allow access in Settings > Safari > Motion & Orientation Access.';
+            return 'Could not request motion permission. Ensure you are on HTTPS and allow access in Settings > Safari > Motion & Orientation Access.';
           }
-          return 'No motion data received. Check Settings > Safari > Motion & Orientation Access, then tap Enable Sensor again.';
+          return 'No motion data received. Allow Motion & Orientation Access in Settings > Safari, then tap Enable Sensor again.';
         }
-        return 'Motion sensor blocked or unavailable. Check browser Site Settings > Motion sensors (and Brave Shields if enabled), then tap Enable Sensor again.';
+        return 'Motion sensor blocked or unavailable. Allow Motion sensors in Site Settings and toggle Brave Shields off if needed.';
       }
 
       function clearFallbackTimer() {
@@ -1865,11 +2073,12 @@
         sensorMsg.classList.remove('error');
         sensorMsg.textContent = pitchMode === 'camera'
           ? 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.'
-          : 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+          : 'Live inclinometer active. Tap Freeze to lock the reading.';
       }
 
       function setSensorErrorUI(message) {
         sensorActive = false;
+        stabilityBadge.className = 'stability-badge';
         if (!cameraActive) {
           frozen = false;
           freezeBtn.disabled = true;
@@ -1884,57 +2093,19 @@
         sensorMsg.textContent = message;
       }
 
-      function setAxis(nextAxis) {
-        axis = nextAxis;
-        axisBetaBtn.classList.toggle('active', axis === 'beta');
-        axisGammaBtn.classList.toggle('active', axis === 'gamma');
-        smoothedAngle = null;
-      }
-
-      axisBetaBtn.addEventListener('click', () => setAxis('beta'));
-      axisGammaBtn.addEventListener('click', () => setAxis('gamma'));
-
-      function updateSensorUI(angleDeg) {
-        // Contact mode uses raw normalized tilt; Camera Sightline subtracts cameraZeroOffset
-        let contactNorm = angleDeg;
-        if (contactNorm > 90) contactNorm = 180 - contactNorm;
-        if (contactNorm < -90) contactNorm = -180 - contactNorm;
-
-        const contactAbs = Math.abs(contactNorm);
-        const contactDegText = contactNorm.toFixed(1) + '°';
-        const contactPitchText = contactAbs >= 75
-          ? '75°+'
-          : (12 * Math.tan((contactAbs * Math.PI) / 180)).toFixed(1);
-
-        liveDegVal.textContent = contactDegText;
-        livePitchVal.textContent = contactPitchText;
-
-        // Level bubble clamped to ±30°
-        const maxBubbleDeg = 30;
-        const clamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, contactNorm));
-        const pct = 50 + (clamped / maxBubbleDeg) * 44;
-        levelBubble.style.left = pct.toFixed(2) + '%';
-        levelBubble.classList.toggle('is-level', contactAbs <= 0.6);
-
-        // Camera Sightline adjusted angle (zeroed for upright holding)
-        let adjusted = angleDeg - cameraZeroOffset;
-        if (adjusted > 90) adjusted = 180 - adjusted;
-        if (adjusted < -90) adjusted = -180 - adjusted;
-        adjusted = Math.max(-75, Math.min(75, adjusted));
-
-        const adjAbs = Math.abs(adjusted);
-        const sightPitchText = adjAbs >= 75
-          ? 'Steep'
-          : (Math.tan((adjAbs * Math.PI) / 180) * 12).toFixed(1) + ' / 12';
-        sightPitchVal.textContent = sightPitchText;
-        sightDegVal.textContent = (adjusted > 0 ? '+' : '') + adjusted.toFixed(1) + '°';
-        sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + adjusted.toFixed(1) + 'deg)';
-      }
-
-      function handleOrientation(event) {
-        const hasBeta = typeof event.beta === 'number' && !Number.isNaN(event.beta);
-        const hasGamma = typeof event.gamma === 'number' && !Number.isNaN(event.gamma);
-        if (!hasBeta && !hasGamma) return;
+      function handleMotion(event) {
+        const g = event.accelerationIncludingGravity;
+        if (!g) return;
+        const x = g.x;
+        const y = g.y;
+        const z = g.z;
+        if (
+          typeof x !== 'number' || Number.isNaN(x) ||
+          typeof y !== 'number' || Number.isNaN(y) ||
+          typeof z !== 'number' || Number.isNaN(z)
+        ) {
+          return;
+        }
 
         if (!hasReceivedReading) {
           hasReceivedReading = true;
@@ -1943,60 +2114,105 @@
         }
 
         if (frozen) return;
-        const raw = axis === 'beta' ? event.beta : event.gamma;
-        if (typeof raw !== 'number' || Number.isNaN(raw)) return;
 
-        latestRawAngle = raw;
-        if (smoothedAngle === null) {
-          smoothedAngle = raw;
-        } else {
-          smoothedAngle = smoothedAngle * 0.78 + raw * 0.22;
+        // Spike gate: skip updating smoothed vector if phone is shaking/accelerating fast
+        const mag = Math.hypot(x, y, z);
+        if (mag < 7.5 || mag > 12.2) {
+          isSteady = false;
+          if (hasReceivedReading) {
+            stabilityBadge.textContent = 'MOVING';
+            stabilityBadge.className = 'stability-badge moving';
+          }
+          return;
         }
 
-        updateSensorUI(smoothedAngle);
+        if (sx === null || sy === null || sz === null) {
+          sx = x;
+          sy = y;
+          sz = z;
+        } else {
+          sx += EMA_ALPHA * (x - sx);
+          sy += EMA_ALPHA * (y - sy);
+          sz += EMA_ALPHA * (z - sz);
+        }
+
+        const result = computeAnglesFromVector();
+        if (!result) return;
+
+        if (result.warnUpright) {
+          if (!uprightWarning) {
+            uprightWarning = true;
+            sensorMsg.classList.remove('error');
+            sensorMsg.textContent = 'Hold phone more upright';
+          }
+          return;
+        } else if (uprightWarning) {
+          uprightWarning = false;
+          sensorMsg.classList.remove('error');
+          sensorMsg.textContent = 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.';
+        }
+
+        if (prevRawDeg !== null) {
+          const delta = Math.abs(result.rawDeg - prevRawDeg);
+          isSteady = delta < 0.25;
+        } else {
+          isSteady = false;
+        }
+
+        prevRawDeg = result.rawDeg;
+        lastRawDeg = result.rawDeg;
+        lastAdjDeg = result.adjDeg;
+
+        renderPitchDisplay(false);
       }
 
       function startListening() {
         clearFallbackTimer();
         hasReceivedReading = false;
-        smoothedAngle = null;
+        sx = null;
+        sy = null;
+        sz = null;
+        prevRawDeg = null;
+        isSteady = false;
+        uprightWarning = false;
 
         if (listenerAttached) {
-          window.removeEventListener('deviceorientation', handleOrientation, true);
+          window.removeEventListener('devicemotion', handleMotion, true);
         }
-        window.addEventListener('deviceorientation', handleOrientation, true);
+        window.addEventListener('devicemotion', handleMotion, true);
         listenerAttached = true;
 
         sensorActive = true;
         frozen = false;
         sensorBadge.textContent = 'Waiting';
         sensorBadge.className = 'sensor-badge';
+        stabilityBadge.className = 'stability-badge';
         enableSensorBtn.textContent = 'Sensor Active';
         enableSensorBtn.disabled = true;
         freezeBtn.disabled = !cameraActive;
         freezeBtn.textContent = 'Freeze';
         freezeBtn.classList.remove('frozen');
         sensorMsg.classList.remove('error');
-        sensorMsg.textContent = 'Waiting for motion sensor readings…';
+        sensorMsg.textContent = 'Waiting for gravity sensor readings…';
 
-        // Fallback check: if no valid beta/gamma arrives within 1.8s, show browser-appropriate help
+        // 2-second fallback check if no valid gravity data arrives
         fallbackTimer = setTimeout(() => {
           fallbackTimer = null;
           if (!hasReceivedReading) {
             setSensorErrorUI(getSensorBlockedMessage('no-data'));
           }
-        }, 1800);
+        }, 2000);
       }
 
       async function requestAndStartSensor() {
-        if (typeof DeviceOrientationEvent === 'undefined') {
+        if (typeof DeviceMotionEvent === 'undefined') {
           setSensorErrorUI(getSensorBlockedMessage('no-data'));
           return;
         }
 
-        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
           try {
-            const response = await DeviceOrientationEvent.requestPermission();
+            const response = await DeviceMotionEvent.requestPermission();
             if (response === 'granted') {
               startListening();
             } else {
@@ -2019,7 +2235,7 @@
           return;
         }
 
-        // Request motion permission in the same user gesture for iOS Safari
+        // Request DeviceMotion permission in the same user gesture for iOS Safari
         if (!hasReceivedReading) {
           requestAndStartSensor();
         }
@@ -2061,6 +2277,13 @@
         if (!sensorActive && !cameraActive) return;
         frozen = !frozen;
         if (frozen) {
+          // Lock the current smoothed angle cleanly
+          const current = computeAnglesFromVector();
+          if (current && current.adjDeg !== null && !current.warnUpright) {
+            lastRawDeg = current.rawDeg;
+            lastAdjDeg = current.adjDeg;
+          }
+          renderPitchDisplay(true);
           if (pitchMode === 'camera') {
             freezeCameraFrame();
           }
@@ -2070,7 +2293,7 @@
           sensorBadge.className = 'sensor-badge frozen';
           sensorMsg.textContent = pitchMode === 'camera'
             ? 'Frame and reading locked. Tap Unfreeze to resume.'
-            : 'Reading locked. Tap Resume to return to live tilt.';
+            : 'Reading locked. Tap Resume to return to live inclinometer.';
         } else {
           sightlineCanvas.classList.remove('frozen-show');
           freezeBtn.textContent = 'Freeze';
@@ -2079,7 +2302,7 @@
           sensorBadge.className = hasReceivedReading ? 'sensor-badge live' : 'sensor-badge';
           sensorMsg.textContent = pitchMode === 'camera'
             ? 'Camera Sightline live. Align the green line with the roof edge, then tap Freeze.'
-            : 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+            : 'Live inclinometer active. Tap Freeze to lock the reading.';
         }
       });
 
