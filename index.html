@@ -1506,24 +1506,6 @@
       display: none;
     }
 
-    .bas-warn-badge {
-      display: none;
-      margin-left: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(127, 29, 29, 0.45);
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      vertical-align: middle;
-    }
-
-    .bas-warn-badge.visible {
-      display: inline-block;
-    }
-
     .bas-main-box {
       background: #0b1222;
       border: 1px solid var(--border);
@@ -1649,57 +1631,6 @@
     .bas-pill-btn.active {
       background: #d97706;
       color: #fffbeb;
-    }
-
-    .kw-status-pills {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .kw-pill {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.2;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .kw-pill.active-uncond {
-      border-color: #64748b;
-      background: rgba(100, 116, 139, 0.25);
-      color: #f1f5f9;
-    }
-
-    .kw-pill.active-in {
-      border-color: var(--accent);
-      background: var(--accent-dim);
-      color: #dcfce7;
-    }
-
-    .kw-sub-check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.3;
-      cursor: pointer;
-    }
-
-    .kw-sub-check input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--amber);
-      flex-shrink: 0;
-      margin: 0;
     }
 
     .kw-row-foot {
@@ -2136,7 +2067,7 @@
                 <input id="basMainStories" type="number" inputmode="decimal" step="any" min="0" value="1">
               </div>
             </div>
-            <div id="basCapeTip" class="bas-tip-amber hidden">Cape tip: keep 1.5 for standard Capes (bump to 1.8–2 only if big dormers fill out the 2nd floor).</div>
+            <div id="basCapeTip" class="bas-tip-amber hidden">Cape tip: keep 1.5 for standard Capes. Big dormers filling out the 2nd floor? Bump Stories to 1.8–2 and tap 2 (14.8) in Step 1.</div>
           </div>
 
           <div id="basSectionRows" class="bas-rows"></div>
@@ -2154,7 +2085,7 @@
         <div class="step-head">
           <div class="step-title-wrap">
             <span class="step-num">3</span>
-            <h2 class="step-title">Kneewall Slopes Into Thermal Boundary?</h2>
+            <h2 class="step-title">Kneewall Slopes</h2>
           </div>
           <span class="rule-badge" style="background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.45);">Optional</span>
         </div>
@@ -2166,10 +2097,10 @@
               <button id="basKwYesBtn" class="bas-pill-btn" type="button">Yes</button>
             </div>
           </div>
-          <p class="field-hint" style="margin-top:8px; margin-bottom:0;">Leave "No" if kneewalls stay unconditioned (1.5 already accounts for them).</p>
+          <p class="field-hint" style="margin-top:8px; margin-bottom:0;">Unconditioned KWs stay outside the TV — leave "No" (adds 0). Only tap "Yes" when bringing KW slopes into the thermal boundary.</p>
 
           <div id="basKwBody" style="display:none; margin-top:12px;">
-            <p class="field-hint" style="margin-top:0; margin-bottom:8px;">Adds triangle wedge volume: (L × Depth × Ht) ÷ 2 × Qty.</p>
+            <p class="field-hint" style="margin-top:0; margin-bottom:8px;">Adds triangle wedge volume: (L × Depth × Ht) ÷ 2 × Qty. Depth = kneewall to eave.</p>
             <div id="basKwRows" class="bas-rows"></div>
             <button id="basAddKwBtn" class="bas-add-btn bas-add-btn-amber" type="button">+ Add Kneewall</button>
           </div>
@@ -2219,7 +2150,7 @@
       <div class="sum-tile">
         <span class="sum-tile-lbl">Total Vol</span>
         <span id="basBarVolVal" class="sum-tile-val">—</span>
-        <span id="basBarVolSub" class="sum-tile-sub">Base</span>
+        <span id="basBarVolSub" class="sum-tile-sub">cu ft · Base</span>
       </div>
       <div class="sum-tile">
         <span class="sum-tile-lbl">BAS</span>
@@ -3988,7 +3919,7 @@
 
           // Dimension inputs: L, Depth, Height
           const grid = document.createElement('div');
-          grid.className = 'field-grid';
+          grid.className = 'field-grid field-grid-aligned';
           grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
 
           const makeKwField = (lblText, val, placeholder, onInput) => {
@@ -4013,8 +3944,8 @@
           };
 
           grid.appendChild(makeKwField('Length (ft)', kw.l, '0', (v) => { kw.l = v; }));
-          grid.appendChild(makeKwField('Depth to Eave (ft)', kw.d, '0', (v) => { kw.d = v; }));
-          grid.appendChild(makeKwField('KW Height (ft)', kw.h, '0', (v) => { kw.h = v; }));
+          grid.appendChild(makeKwField('Depth (ft)', kw.d, '0', (v) => { kw.d = v; }));
+          grid.appendChild(makeKwField('Height (ft)', kw.h, '0', (v) => { kw.h = v; }));
           rowEl.appendChild(grid);
 
           // Qty stepper (default 2, min 1) + live readout
@@ -4105,7 +4036,7 @@
         const mainH = toNonNeg(basMainH.value);
         const mainSt = toNonNeg(basMainStories.value);
 
-        const mainReady = mainL > 0 && mainW > 0 && mainH > 0;
+        const mainReady = mainL > 0 && mainW > 0 && mainH > 0 && mainSt > 0;
         const mainVol = mainL * mainW * mainH * mainSt;
         basMainVolOut.textContent = mainReady ? 'Main: ' + fmtInt(mainVol) + ' cu ft' : 'Main: — cu ft';
 
@@ -4131,7 +4062,7 @@
 
         if (!mainReady) {
           basBarVolVal.textContent = '—';
-          basBarVolSub.textContent = 'Base';
+          basBarVolSub.textContent = 'cu ft · Base';
           basBarBasVal.textContent = '—';
           basBarMinVal.textContent = '—';
           basBarMinSub.textContent = 'Min CFM50';
@@ -4143,7 +4074,7 @@
         const min70 = basCfm * 0.70;
 
         basBarVolVal.textContent = fmtInt(totalVol);
-        basBarVolSub.textContent = kwAdj > 0 ? '+' + fmtInt(kwAdj) + ' KW' : 'Base';
+        basBarVolSub.textContent = kwAdj > 0 ? 'cu ft · +' + fmtInt(kwAdj) + ' KW' : 'cu ft · Base';
 
         basBarBasVal.textContent = fmtInt(basCfm);
         basBarMinVal.textContent = fmtInt(min70);
@@ -4162,15 +4093,19 @@
           return;
         }
 
-        if (curVal >= min70 * 1.10) {
+        const curInt = Math.round(curVal);
+        const minInt = Math.round(min70);
+        const greenInt = Math.round(min70 * 1.10);
+
+        if (curInt >= greenInt) {
           basBarMinTile.className = 'sum-tile bas-green';
-          basBarMinSub.textContent = '+' + fmtInt(curVal - min70) + ' over min';
-        } else if (curVal >= min70) {
+          basBarMinSub.textContent = '+' + fmtInt(curInt - minInt) + ' over min';
+        } else if (curInt >= minInt) {
           basBarMinTile.className = 'sum-tile bas-amber';
-          basBarMinSub.textContent = 'Close — +' + fmtInt(curVal - min70);
+          basBarMinSub.textContent = 'Close — +' + fmtInt(curInt - minInt);
         } else {
           basBarMinTile.className = 'sum-tile bas-red';
-          basBarMinSub.textContent = 'BELOW by ' + fmtInt(min70 - curVal);
+          basBarMinSub.textContent = 'BELOW by ' + fmtInt(minInt - curInt);
         }
       }
 
