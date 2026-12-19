@@ -1258,6 +1258,80 @@
     .camera-placeholder.hidden {
       display: none;
     }
+
+    .cal-badge {
+      display: none;
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 83, 45, 0.88);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: #dcfce7;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cal-badge.visible {
+      display: inline-block;
+    }
+
+    .cal-row {
+      display: none;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cal-row.active {
+      display: flex;
+    }
+
+    .cal-row .btn-cal {
+      flex: 1;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: var(--accent-dim);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cal-row .btn-cal-reset {
+      display: none;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cal-row .btn-cal-reset.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .axis-label-note {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
@@ -1337,10 +1411,12 @@
                 <span id="sightPitchVal">--.- / 12</span>
                 <span id="sightDegVal" class="deg">--.-°</span>
               </div>
+              <span id="calBadge" class="cal-badge">ZEROED</span>
             </div>
           </div>
         </div>
 
+        <div id="axisLabelNote" class="axis-label-note" style="display:none;">Tilt Axis</div>
         <div class="axis-row" role="group" aria-label="Tilt axis">
           <button id="axisBetaBtn" class="axis-btn active" type="button">Back-to-Front (Beta)</button>
           <button id="axisGammaBtn" class="axis-btn" type="button">Side-to-Side (Gamma)</button>
@@ -1350,6 +1426,11 @@
           <button id="enableSensorBtn" class="btn btn-primary" type="button">Enable Sensor</button>
           <button id="startCameraBtn" class="btn btn-primary" type="button" style="display:none;">Start Camera</button>
           <button id="freezeBtn" class="btn btn-secondary" type="button" disabled>Freeze</button>
+        </div>
+
+        <div id="calRow" class="cal-row">
+          <button id="calibrateBtn" class="btn-cal" type="button">Calibrate / Zero</button>
+          <button id="resetCalBtn" class="btn-cal-reset" type="button">Reset Cal</button>
         </div>
 
         <p id="sensorMsg" class="helper-msg">Tap Enable Sensor and lay your phone along a rafter or roof plane.</p>
@@ -1414,12 +1495,13 @@
             <div class="field full">
               <label for="codeRatio">Code Ratio Rule</label>
               <select id="codeRatio">
-                <option value="auto">Auto (1:300 balanced, else 1:150)</option>
-                <option value="300">Force 1:300 (Balanced 50/50)</option>
-                <option value="150">Force 1:150 (All High or Low)</option>
+                <option value="auto">Auto (1:300 mixed, else 1:150)</option>
+                <option value="300">Force 1:300 (Mixed)</option>
+                <option value="150">Force 1:150 (Single Type)</option>
               </select>
             </div>
           </div>
+          <div id="autoStatusLine" class="auto-status-line" style="margin-top:12px; margin-bottom:0;">Auto 1:150 — No Vents</div>
         </div>
       </div>
 
@@ -1487,34 +1569,6 @@
             <strong id="subPlannedVal">0.00 sq ft</strong>
           </div>
         </div>
-      </div>
-
-      <!-- Compact Breakdown Card -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Code Breakdown (Planned Total)</h2>
-        </div>
-
-        <div id="autoStatusLine" class="auto-status-line">Auto 1:150 — No vents entered</div>
-
-        <div class="stat-row">
-          <span class="k">Target Intake (Low)</span>
-          <span id="outTargetLow" class="v">4.00 sq ft</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Target Exhaust (High)</span>
-          <span id="outTargetHigh" class="v">4.00 sq ft</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Intake Needed</span>
-          <span id="outLowNeeded" class="v status-short">+4.00 sq ft</span>
-        </div>
-        <div class="stat-row">
-          <span class="k">Exhaust Needed</span>
-          <span id="outHighNeeded" class="v status-short">+4.00 sq ft</span>
-        </div>
-
-        <p id="nfaRuleNote" class="rule-note"></p>
       </div>
     </section>
   </main>
@@ -1635,6 +1689,11 @@
       const sightPitchVal = document.getElementById('sightPitchVal');
       const sightDegVal = document.getElementById('sightDegVal');
       const startCameraBtn = document.getElementById('startCameraBtn');
+      const calBadge = document.getElementById('calBadge');
+      const calRow = document.getElementById('calRow');
+      const calibrateBtn = document.getElementById('calibrateBtn');
+      const resetCalBtn = document.getElementById('resetCalBtn');
+      const axisLabelNote = document.getElementById('axisLabelNote');
 
       const enableSensorBtn = document.getElementById('enableSensorBtn');
       const freezeBtn = document.getElementById('freezeBtn');
@@ -1646,6 +1705,20 @@
       const liveDegVal = document.getElementById('liveDegVal');
       const levelBubble = document.getElementById('levelBubble');
 
+      const CAL_KEY = 'crewCalcCameraZeroOffset';
+      let cameraZeroOffset = 0;
+      let hasCameraCal = false;
+      try {
+        const savedCal = localStorage.getItem(CAL_KEY);
+        if (savedCal !== null) {
+          const parsedCal = parseFloat(savedCal);
+          if (!Number.isNaN(parsedCal)) {
+            cameraZeroOffset = parsedCal;
+            hasCameraCal = true;
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+
       let pitchMode = 'contact'; // 'contact' | 'camera'
       let cameraStream = null;
       let cameraActive = false;
@@ -1654,8 +1727,52 @@
       let frozen = false;
       let axis = 'beta';
       let smoothedAngle = null;
+      let latestRawAngle = null;
       let hasReceivedReading = false;
       let fallbackTimer = null;
+
+      function updateCalUI() {
+        if (hasCameraCal) {
+          const sign = cameraZeroOffset > 0 ? '+' : '';
+          calBadge.textContent = 'Cal: ' + sign + cameraZeroOffset.toFixed(1) + '°';
+          calBadge.classList.add('visible');
+          resetCalBtn.classList.add('visible');
+        } else {
+          calBadge.textContent = 'ZEROED';
+          calBadge.classList.remove('visible');
+          resetCalBtn.classList.remove('visible');
+        }
+      }
+      updateCalUI();
+
+      calibrateBtn.addEventListener('click', () => {
+        if (latestRawAngle === null || Number.isNaN(latestRawAngle)) {
+          sensorMsg.classList.add('error');
+          sensorMsg.textContent = 'Wait for live motion readings before tapping Calibrate / Zero.';
+          return;
+        }
+        cameraZeroOffset = latestRawAngle;
+        hasCameraCal = true;
+        try {
+          localStorage.setItem(CAL_KEY, String(cameraZeroOffset));
+        } catch (e) { /* ignore storage errors */ }
+        updateCalUI();
+        updateSensorUI(smoothedAngle !== null ? smoothedAngle : latestRawAngle);
+        sensorMsg.classList.remove('error');
+        sensorMsg.textContent = 'Zeroed at current position (offset ' + cameraZeroOffset.toFixed(1) + '°). Aim at roofline.';
+      });
+
+      resetCalBtn.addEventListener('click', () => {
+        cameraZeroOffset = 0;
+        hasCameraCal = false;
+        try {
+          localStorage.removeItem(CAL_KEY);
+        } catch (e) { /* ignore storage errors */ }
+        updateCalUI();
+        if (smoothedAngle !== null) updateSensorUI(smoothedAngle);
+        sensorMsg.classList.remove('error');
+        sensorMsg.textContent = 'Calibration cleared. Hold phone level and tap Calibrate / Zero.';
+      });
 
       function stopCamera() {
         if (cameraStream) {
@@ -1689,9 +1806,13 @@
 
         enableSensorBtn.style.display = isCamera ? 'none' : '';
         startCameraBtn.style.display = isCamera ? '' : 'none';
+        calRow.classList.toggle('active', isCamera);
+        axisLabelNote.style.display = isCamera ? '' : 'none';
 
         if (!isCamera) {
           stopCamera();
+          axisBetaBtn.textContent = 'Back-to-Front (Beta)';
+          axisGammaBtn.textContent = 'Side-to-Side (Gamma)';
           setAxis('beta');
           sensorMsg.classList.remove('error');
           sensorMsg.textContent = sensorActive
@@ -1699,9 +1820,11 @@
             : 'Tap Enable Sensor and lay your phone along a rafter or roof plane.';
           freezeBtn.disabled = !sensorActive;
         } else {
+          axisGammaBtn.textContent = 'Gamma (Side Tilt)';
+          axisBetaBtn.textContent = 'Beta (Front Tilt)';
           setAxis('gamma');
           sensorMsg.classList.remove('error');
-          sensorMsg.textContent = 'Tap Start Camera to sight a gable or roofline with the live angle overlay.';
+          sensorMsg.textContent = 'Tap Start Camera, hold level, and tap Calibrate / Zero to dial in.';
           freezeBtn.disabled = !(cameraActive || sensorActive);
         }
       }
@@ -1772,31 +1895,40 @@
       axisGammaBtn.addEventListener('click', () => setAxis('gamma'));
 
       function updateSensorUI(angleDeg) {
-        // Normalize steep inverted angles so pitch stays readable
-        let normalized = angleDeg;
-        if (normalized > 90) normalized = 180 - normalized;
-        if (normalized < -90) normalized = -180 - normalized;
+        // Contact mode uses raw normalized tilt; Camera Sightline subtracts cameraZeroOffset
+        let contactNorm = angleDeg;
+        if (contactNorm > 90) contactNorm = 180 - contactNorm;
+        if (contactNorm < -90) contactNorm = -180 - contactNorm;
 
-        const absDeg = Math.abs(normalized);
-        const degText = normalized.toFixed(1) + '°';
-        const pitchText = absDeg >= 89.5
-          ? '∞'
-          : (12 * Math.tan((absDeg * Math.PI) / 180)).toFixed(1);
+        const contactAbs = Math.abs(contactNorm);
+        const contactDegText = contactNorm.toFixed(1) + '°';
+        const contactPitchText = contactAbs >= 75
+          ? '75°+'
+          : (12 * Math.tan((contactAbs * Math.PI) / 180)).toFixed(1);
 
-        liveDegVal.textContent = degText;
-        livePitchVal.textContent = pitchText;
-
-        // Camera Sightline overlay readout + rotating green angle line
-        sightPitchVal.textContent = pitchText + ' / 12';
-        sightDegVal.textContent = degText;
-        sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + normalized.toFixed(1) + 'deg)';
+        liveDegVal.textContent = contactDegText;
+        livePitchVal.textContent = contactPitchText;
 
         // Level bubble clamped to ±30°
         const maxBubbleDeg = 30;
-        const clamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, normalized));
-        const pct = 50 + (clamped / maxBubbleDeg) * 44; // keep bubble inside rounded caps
+        const clamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, contactNorm));
+        const pct = 50 + (clamped / maxBubbleDeg) * 44;
         levelBubble.style.left = pct.toFixed(2) + '%';
-        levelBubble.classList.toggle('is-level', absDeg <= 0.6);
+        levelBubble.classList.toggle('is-level', contactAbs <= 0.6);
+
+        // Camera Sightline adjusted angle (zeroed for upright holding)
+        let adjusted = angleDeg - cameraZeroOffset;
+        if (adjusted > 90) adjusted = 180 - adjusted;
+        if (adjusted < -90) adjusted = -180 - adjusted;
+        adjusted = Math.max(-75, Math.min(75, adjusted));
+
+        const adjAbs = Math.abs(adjusted);
+        const sightPitchText = adjAbs >= 75
+          ? 'Steep'
+          : (Math.tan((adjAbs * Math.PI) / 180) * 12).toFixed(1) + ' / 12';
+        sightPitchVal.textContent = sightPitchText;
+        sightDegVal.textContent = (adjusted > 0 ? '+' : '') + adjusted.toFixed(1) + '°';
+        sightlineAngleLine.style.transform = 'translateY(-50%) rotate(' + adjusted.toFixed(1) + 'deg)';
       }
 
       function handleOrientation(event) {
@@ -1814,6 +1946,7 @@
         const raw = axis === 'beta' ? event.beta : event.gamma;
         if (typeof raw !== 'number' || Number.isNaN(raw)) return;
 
+        latestRawAngle = raw;
         if (smoothedAngle === null) {
           smoothedAngle = raw;
         } else {
@@ -2048,11 +2181,6 @@
 
       const appliedRuleBadge = document.getElementById('appliedRuleBadge');
       const autoStatusLine = document.getElementById('autoStatusLine');
-      const outTargetLow = document.getElementById('outTargetLow');
-      const outTargetHigh = document.getElementById('outTargetHigh');
-      const outLowNeeded = document.getElementById('outLowNeeded');
-      const outHighNeeded = document.getElementById('outHighNeeded');
-      const nfaRuleNote = document.getElementById('nfaRuleNote');
 
       const barNeededVal = document.getElementById('barNeededVal');
       const barNeededRule = document.getElementById('barNeededRule');
@@ -2513,57 +2641,32 @@
         const hasHigh = rawHigh > 0;
         const hasGable = rawGable > 0;
 
-        // Auto-detect rule & gable pairing on combined (existing + planned) system
-        let divisor = 150;
-        let effLow = rawLow;
-        let effHigh = rawHigh;
-        let gableRoleNote = '';
+        // Determine Total NFA ratio strictly (Mixed = 1:300, Single Type = 1:150)
+        const isMixed = (hasLow && hasHigh) || (hasGable && (hasLow || hasHigh));
+        let divisor = isMixed ? 300 : 150;
         let statusLine = '';
-
-        if (hasLow && hasHigh) {
-          divisor = 300;
-          if (hasGable) {
-            if (rawLow <= rawHigh) {
-              effLow += rawGable;
-              gableRoleNote = 'Gable paired as LOW to balance';
-            } else {
-              effHigh += rawGable;
-              gableRoleNote = 'Gable paired as HIGH to balance';
-            }
-            statusLine = 'Auto 1:300 — ' + gableRoleNote;
-          } else {
-            statusLine = 'Auto 1:300 — Balanced low & high vents';
-          }
-        } else if (hasGable && hasHigh && !hasLow) {
-          divisor = 300;
-          effLow += rawGable;
-          gableRoleNote = 'Gable paired as LOW with roof vents';
-          statusLine = 'Auto 1:300 — ' + gableRoleNote;
-        } else if (hasGable && hasLow && !hasHigh) {
-          divisor = 300;
-          effHigh += rawGable;
-          gableRoleNote = 'Gable paired as HIGH with soffit';
-          statusLine = 'Auto 1:300 — ' + gableRoleNote;
-        } else if (hasGable && !hasLow && !hasHigh) {
-          divisor = 150;
-          statusLine = 'Auto 1:150 — Gable vents only';
-        } else if (hasHigh && !hasLow && !hasGable) {
-          divisor = 150;
-          statusLine = 'Auto 1:150 — High/exhaust vents only';
-        } else if (hasLow && !hasHigh && !hasGable) {
-          divisor = 150;
-          statusLine = 'Auto 1:150 — Low/intake vents only';
-        } else {
-          divisor = 150;
-          statusLine = 'Auto 1:150 — No vents entered';
-        }
 
         if (ratioMode === '300') {
           divisor = 300;
-          statusLine = 'Forced 1:300' + (gableRoleNote ? ' — ' + gableRoleNote : ' — Balanced 50/50 split');
+          statusLine = 'Forced 1:300 — Mixed';
         } else if (ratioMode === '150') {
           divisor = 150;
-          statusLine = 'Forced 1:150' + (gableRoleNote ? ' — ' + gableRoleNote : ' — All high or all low');
+          statusLine = 'Forced 1:150 — Single Type';
+        } else if (isMixed) {
+          divisor = 300;
+          statusLine = 'Auto 1:300 — Mixed';
+        } else if (hasHigh) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — All High';
+        } else if (hasLow) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — All Low';
+        } else if (hasGable) {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — Gable Only';
+        } else {
+          divisor = 150;
+          statusLine = 'Auto 1:150 — No Vents';
         }
 
         const ruleLabel = '1:' + divisor;
@@ -2572,63 +2675,9 @@
         const rawTotalShort = Math.max(0, totalReq - totalPlannedAll);
         const meetsTotal = rawTotalShort <= TOLERANCE_SQFT;
 
-        let targetLow;
-        let targetHigh;
-        let note = '';
-
-        if (divisor === 300) {
-          targetLow = totalReq / 2;
-          targetHigh = totalReq / 2;
-          note = 'Balanced 1:300 rule: 50% intake (low) and 50% exhaust (high). Includes 0.09 sq ft tolerance.';
-        } else if (hasLow && !hasHigh && !hasGable) {
-          targetLow = totalReq;
-          targetHigh = 0;
-          note = '1:150 rule (low/intake only). Add roof or gable vents to qualify for 1:300.';
-        } else if (hasHigh && !hasLow && !hasGable) {
-          targetLow = 0;
-          targetHigh = totalReq;
-          note = '1:150 rule (high/exhaust only). Add soffit or gable vents to qualify for 1:300.';
-        } else if (hasGable && !hasLow && !hasHigh) {
-          targetLow = totalReq / 2;
-          targetHigh = totalReq / 2;
-          effLow = rawGable / 2;
-          effHigh = rawGable / 2;
-          note = '1:150 rule (gable vents only). Pair with soffit or roof vents to qualify for 1:300.';
-        } else {
-          targetLow = totalReq / 2;
-          targetHigh = totalReq / 2;
-          note = '1:150 rule applied. Showing a 50/50 split target with 0.09 sq ft tolerance.';
-        }
-
-        const rawLowNeed = Math.max(0, targetLow - effLow);
-        const rawHighNeed = Math.max(0, targetHigh - effHigh);
-
-        const lowShort = rawLowNeed <= TOLERANCE_SQFT ? 0 : rawLowNeed;
-        const highShort = rawHighNeed <= TOLERANCE_SQFT ? 0 : rawHighNeed;
-
         appliedRuleBadge.textContent = badgePrefix + ruleLabel;
         appliedRuleBadge.className = 'rule-badge ' + (divisor === 300 ? 'r300' : 'r150');
         autoStatusLine.textContent = statusLine;
-        outTargetLow.textContent = fmtSqFt(targetLow);
-        outTargetHigh.textContent = fmtSqFt(targetHigh);
-
-        if (lowShort === 0) {
-          outLowNeeded.textContent = 'Good ✓';
-          outLowNeeded.className = 'v status-good';
-        } else {
-          outLowNeeded.textContent = '+' + fmtSqFt(lowShort);
-          outLowNeeded.className = 'v status-short';
-        }
-
-        if (highShort === 0) {
-          outHighNeeded.textContent = 'Good ✓';
-          outHighNeeded.className = 'v status-good';
-        } else {
-          outHighNeeded.textContent = '+' + fmtSqFt(highShort);
-          outHighNeeded.className = 'v status-short';
-        }
-
-        nfaRuleNote.textContent = note;
 
         // Sticky Bottom Summary Bar
         barNeededVal.textContent = totalReq.toFixed(2);
