@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Crew Calc</title>
+
+  <!-- iOS & PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Crew Calc">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-elevated: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.16);
+      --accent-dark: #16a34a;
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    /* Install banner (iOS Safari non-standalone only) */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #14532d;
+      color: #dcfce7;
+      border-bottom: 1px solid #166534;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .install-banner.visible {
+      display: flex;
+    }
+
+    .install-banner strong {
+      color: #ffffff;
+    }
+
+    .install-dismiss {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sticky Top Header & Tab Switcher */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+    }
+
+    .install-banner.visible + .topbar {
+      padding-top: 12px;
+    }
+
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .offline-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .offline-pill.visible {
+      display: inline-flex;
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.28);
+    }
+
+    /* Main Content Container */
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .sensor-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .sensor-badge.live {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .sensor-badge.frozen {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    /* Pitch Readout */
+    .pitch-hero {
+      text-align: center;
+      padding: 10px 0 14px;
+    }
+
+    .pitch-main {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .pitch-main .unit {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    .pitch-sub {
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Level Bubble Bar */
+    .level-wrap {
+      margin: 8px 0 16px;
+    }
+
+    .level-track {
+      position: relative;
+      height: 36px;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .level-center-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      border-left: 1px dashed rgba(148, 163, 184, 0.45);
+      border-right: 1px dashed rgba(148, 163, 184, 0.45);
+      pointer-events: none;
+    }
+
+    .level-bubble {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #64748b;
+      transform: translate(-50%, -50%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+      transition: left 0.08s linear, background-color 0.15s ease;
+    }
+
+    .level-bubble.is-level {
+      background: var(--accent);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45), 0 0 16px rgba(34, 197, 94, 0.65);
+    }
+
+    .level-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Axis Selector */
+    .axis-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .axis-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0b1222;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .axis-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 50px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary.frozen {
+      background: var(--amber);
+      color: #451a03;
+      border-color: var(--amber);
+    }
+
+    .helper-msg {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    .helper-msg.error {
+      color: #fca5a5;
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-height: 48px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+                        linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+      background-position: calc(100% - 18px) 52%, calc(100% - 12px) 52%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    /* Output Metrics Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-value.accent {
+      color: var(--accent);
+    }
+
+    .stat-value.amber {
+      color: var(--amber);
+    }
+
+    .stat.full {
+      grid-column: 1 / -1;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stat-row:first-child {
+      padding-top: 0;
+    }
+
+    .stat-row .k {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-row .v {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .status-good {
+      color: var(--accent) !important;
+    }
+
+    .status-short {
+      color: var(--amber) !important;
+    }
+
+    .install-summary {
+      margin-top: 12px;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .install-summary .lbl {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .install-summary .cnt {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <!-- iOS Safari Install Reminder Banner (only visible outside standalone mode on iOS Safari) -->
+  <div id="installBanner" class="install-banner" role="banner">
+    <span>Tap <strong>Share → Add to Home Screen</strong> to install offline.</span>
+    <button id="dismissBannerBtn" class="install-dismiss" type="button" aria-label="Dismiss install banner">×</button>
+  </div>
+
+  <!-- Sticky Header & Tab Switcher -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <img src="icon.svg" alt="Crew Calc icon" width="26" height="26">
+          <span>Crew Calc</span>
+        </div>
+        <div id="offlinePill" class="offline-pill" aria-live="polite">
+          <span class="offline-dot"></span>
+          <span>OFFLINE READY • CACHED</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Tools">
+        <button id="tabBtnPitch" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panelPitch">PitchPad</button>
+        <button id="tabBtnNfa" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelNfa">NFA Vent Calc</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: PitchPad -->
+    <section id="panelPitch" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnPitch">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Surface Pitch (Phone Sensor)</h2>
+          <span id="sensorBadge" class="sensor-badge">Idle</span>
+        </div>
+
+        <div class="pitch-hero">
+          <div class="pitch-main">
+            <span id="livePitchVal">--.-</span><span class="unit">/ 12</span>
+          </div>
+          <div class="pitch-sub" id="liveDegVal">--.-°</div>
+        </div>
+
+        <div class="level-wrap">
+          <div class="level-track" aria-label="Horizontal level indicator">
+            <div class="level-center-zone"></div>
+            <div id="levelBubble" class="level-bubble"></div>
+          </div>
+          <div class="level-labels">
+            <span>-30°</span>
+            <span>LEVEL (0°)</span>
+            <span>+30°</span>
+          </div>
+        </div>
+
+        <div class="axis-row" role="group" aria-label="Tilt axis">
+          <button id="axisBetaBtn" class="axis-btn active" type="button">Back-to-Front (Beta)</button>
+          <button id="axisGammaBtn" class="axis-btn" type="button">Side-to-Side (Gamma)</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="enableSensorBtn" class="btn btn-primary" type="button">Enable Sensor</button>
+          <button id="freezeBtn" class="btn btn-secondary" type="button" disabled>Freeze</button>
+        </div>
+
+        <p id="sensorMsg" class="helper-msg">Tap Enable Sensor and lay your phone along a rafter or roof plane.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Rise / Run Slope Calc</h2>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="riseInput">Rise (in)</label>
+            <input id="riseInput" type="number" inputmode="decimal" step="any" min="0" value="6" placeholder="e.g. 6">
+          </div>
+          <div class="field">
+            <label for="runInput">Run (in)</label>
+            <input id="runInput" type="number" inputmode="decimal" step="any" min="0.01" value="12" placeholder="12">
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-label">Pitch</div>
+            <div id="calcPitch" class="stat-value accent">6.0 / 12</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Angle</div>
+            <div id="calcAngle" class="stat-value">26.6°</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Slope</div>
+            <div id="calcSlope" class="stat-value">50.0%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Rafter Factor</div>
+            <div id="calcFactor" class="stat-value">1.118</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NFA Vent Calc -->
+    <section id="panelNfa" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnNfa">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Attic &amp; Existing Vents</h2>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="atticArea">Attic Floor Area (sq ft)</label>
+            <input id="atticArea" type="number" inputmode="decimal" min="0" step="any" value="1200">
+          </div>
+
+          <div class="field">
+            <label for="newVentNfa">New Vent NFA Each (sq in)</label>
+            <input id="newVentNfa" type="number" inputmode="decimal" min="1" step="any" value="50">
+          </div>
+
+          <div class="field full">
+            <label for="codeRatio">Code Ratio</label>
+            <select id="codeRatio">
+              <option value="auto">Auto (1:300 if both low &amp; high exist, else 1:150)</option>
+              <option value="300">Force 1:300 (Balanced 50/50)</option>
+              <option value="150">Force 1:150 (All High or All Low)</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="gableRole">Gable Vent Role</label>
+            <select id="gableRole">
+              <option value="none">None (Ignore gable vents)</option>
+              <option value="low">Acts as LOW (paired w/ roof/ridge vents)</option>
+              <option value="high">Acts as HIGH (paired w/ soffit vents)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="existingLow">Existing Low / Intake (sq in)</label>
+            <input id="existingLow" type="number" inputmode="decimal" min="0" step="any" value="0">
+          </div>
+
+          <div class="field">
+            <label for="existingHigh">Existing High / Exhaust (sq in)</label>
+            <input id="existingHigh" type="number" inputmode="decimal" min="0" step="any" value="0">
+          </div>
+
+          <div class="field full">
+            <label for="existingGable">Existing Gable NFA (sq in)</label>
+            <input id="existingGable" type="number" inputmode="decimal" min="0" step="any" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Required Ventilation Results</h2>
+          <span id="appliedRuleBadge" class="sensor-badge live">1:150</span>
+        </div>
+
+        <div class="stat-row">
+          <span class="k">Applied Rule</span>
+          <span id="outRule" class="v">1:150</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Total Required NFA</span>
+          <span id="outTotalReq" class="v">1,152 sq in</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Target Intake (Low)</span>
+          <span id="outTargetLow" class="v">576 sq in</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Target Exhaust (High)</span>
+          <span id="outTargetHigh" class="v">576 sq in</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Total Existing NFA</span>
+          <span id="outExisting" class="v">0 sq in</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Intake Needed</span>
+          <span id="outLowNeeded" class="v status-short">+576 sq in</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Exhaust Needed</span>
+          <span id="outHighNeeded" class="v status-short">+576 sq in</span>
+        </div>
+
+        <div class="install-summary">
+          <span class="lbl">Vents to Install</span>
+          <span id="outVentsCount" class="cnt">12 Low / 12 High</span>
+        </div>
+
+        <p id="nfaRuleNote" class="rule-note"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. Service Worker Registration ---
+      const offlinePill = document.getElementById('offlinePill');
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then((reg) => {
+              if (reg.active || reg.installing || reg.waiting) {
+                offlinePill.classList.add('visible');
+              }
+              return navigator.serviceWorker.ready;
+            })
+            .then(() => {
+              offlinePill.classList.add('visible');
+            })
+            .catch(() => {
+              // Silent fail on file:// or unsupported HTTP origins
+            });
+        });
+      }
+
+      // --- 2. iOS Safari Install Banner ---
+      const installBanner = document.getElementById('installBanner');
+      const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+      const BANNER_KEY = 'crewCalcInstallBannerDismissed';
+
+      function shouldShowInstallBanner() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+        const isStandalone = window.navigator.standalone === true ||
+          window.matchMedia('(display-mode: standalone)').matches;
+        const dismissed = localStorage.getItem(BANNER_KEY) === '1';
+        return isIOS && isSafari && !isStandalone && !dismissed;
+      }
+
+      if (shouldShowInstallBanner()) {
+        installBanner.classList.add('visible');
+      }
+
+      dismissBannerBtn.addEventListener('click', () => {
+        installBanner.classList.remove('visible');
+        try {
+          localStorage.setItem(BANNER_KEY, '1');
+        } catch (e) { /* ignore storage errors */ }
+      });
+
+      // --- 3. Tab Switching ---
+      const tabBtnPitch = document.getElementById('tabBtnPitch');
+      const tabBtnNfa = document.getElementById('tabBtnNfa');
+      const panelPitch = document.getElementById('panelPitch');
+      const panelNfa = document.getElementById('panelNfa');
+
+      function switchTab(tab) {
+        const isPitch = tab === 'pitch';
+        tabBtnPitch.classList.toggle('active', isPitch);
+        tabBtnPitch.setAttribute('aria-selected', String(isPitch));
+        panelPitch.classList.toggle('active', isPitch);
+
+        tabBtnNfa.classList.toggle('active', !isPitch);
+        tabBtnNfa.setAttribute('aria-selected', String(!isPitch));
+        panelNfa.classList.toggle('active', !isPitch);
+      }
+
+      tabBtnPitch.addEventListener('click', () => switchTab('pitch'));
+      tabBtnNfa.addEventListener('click', () => switchTab('nfa'));
+
+      // --- 4. PitchPad: Phone Sensor ---
+      const enableSensorBtn = document.getElementById('enableSensorBtn');
+      const freezeBtn = document.getElementById('freezeBtn');
+      const axisBetaBtn = document.getElementById('axisBetaBtn');
+      const axisGammaBtn = document.getElementById('axisGammaBtn');
+      const sensorBadge = document.getElementById('sensorBadge');
+      const sensorMsg = document.getElementById('sensorMsg');
+      const livePitchVal = document.getElementById('livePitchVal');
+      const liveDegVal = document.getElementById('liveDegVal');
+      const levelBubble = document.getElementById('levelBubble');
+
+      let sensorActive = false;
+      let frozen = false;
+      let axis = 'beta';
+      let smoothedAngle = null;
+      let hasReceivedReading = false;
+
+      function setAxis(nextAxis) {
+        axis = nextAxis;
+        axisBetaBtn.classList.toggle('active', axis === 'beta');
+        axisGammaBtn.classList.toggle('active', axis === 'gamma');
+        smoothedAngle = null;
+      }
+
+      axisBetaBtn.addEventListener('click', () => setAxis('beta'));
+      axisGammaBtn.addEventListener('click', () => setAxis('gamma'));
+
+      function updateSensorUI(angleDeg) {
+        // Normalize steep inverted angles so pitch stays readable
+        let normalized = angleDeg;
+        if (normalized > 90) normalized = 180 - normalized;
+        if (normalized < -90) normalized = -180 - normalized;
+
+        const absDeg = Math.abs(normalized);
+        liveDegVal.textContent = normalized.toFixed(1) + '°';
+
+        if (absDeg >= 89.5) {
+          livePitchVal.textContent = '∞';
+        } else {
+          const pitch = 12 * Math.tan((absDeg * Math.PI) / 180);
+          livePitchVal.textContent = pitch.toFixed(1);
+        }
+
+        // Level bubble clamped to ±30°
+        const maxBubbleDeg = 30;
+        const clamped = Math.max(-maxBubbleDeg, Math.min(maxBubbleDeg, normalized));
+        const pct = 50 + (clamped / maxBubbleDeg) * 44; // keep bubble inside rounded caps
+        levelBubble.style.left = pct.toFixed(2) + '%';
+        levelBubble.classList.toggle('is-level', absDeg <= 0.6);
+      }
+
+      function handleOrientation(event) {
+        if (frozen) return;
+        const raw = axis === 'beta' ? event.beta : event.gamma;
+        if (raw === null || raw === undefined || Number.isNaN(raw)) return;
+
+        hasReceivedReading = true;
+        if (smoothedAngle === null) {
+          smoothedAngle = raw;
+        } else {
+          smoothedAngle = smoothedAngle * 0.78 + raw * 0.22;
+        }
+
+        updateSensorUI(smoothedAngle);
+      }
+
+      function startListening() {
+        if (sensorActive) return;
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        sensorActive = true;
+        frozen = false;
+        sensorBadge.textContent = 'Live';
+        sensorBadge.className = 'sensor-badge live';
+        enableSensorBtn.textContent = 'Sensor Active';
+        enableSensorBtn.disabled = true;
+        freezeBtn.disabled = false;
+        freezeBtn.textContent = 'Freeze';
+        freezeBtn.classList.remove('frozen');
+        sensorMsg.classList.remove('error');
+        sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+
+        // Warn gently if desktop or device sends no events after 1.5s
+        setTimeout(() => {
+          if (sensorActive && !hasReceivedReading) {
+            sensorMsg.textContent = 'No orientation data detected. Open on an iPhone/mobile device with motion access.';
+          }
+        }, 1500);
+      }
+
+      enableSensorBtn.addEventListener('click', async () => {
+        if (typeof window.DeviceOrientationEvent === 'undefined') {
+          sensorMsg.classList.add('error');
+          sensorMsg.textContent = 'Device orientation sensor is not supported in this browser.';
+          return;
+        }
+
+        if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            const response = await window.DeviceOrientationEvent.requestPermission();
+            if (response === 'granted') {
+              startListening();
+            } else {
+              sensorMsg.classList.add('error');
+              sensorMsg.textContent = 'Motion permission denied. Allow Motion & Orientation Access in Safari settings.';
+            }
+          } catch (err) {
+            sensorMsg.classList.add('error');
+            sensorMsg.textContent = 'Could not request sensor permission. Ensure you are on HTTPS.';
+          }
+        } else {
+          startListening();
+        }
+      });
+
+      freezeBtn.addEventListener('click', () => {
+        if (!sensorActive) return;
+        frozen = !frozen;
+        if (frozen) {
+          freezeBtn.textContent = 'Resume';
+          freezeBtn.classList.add('frozen');
+          sensorBadge.textContent = 'Frozen';
+          sensorBadge.className = 'sensor-badge frozen';
+          sensorMsg.textContent = 'Reading locked. Tap Resume to return to live tilt.';
+        } else {
+          freezeBtn.textContent = 'Freeze';
+          freezeBtn.classList.remove('frozen');
+          sensorBadge.textContent = 'Live';
+          sensorBadge.className = 'sensor-badge live';
+          sensorMsg.textContent = 'Live tilt active. Tap Freeze to lock the reading on a rafter.';
+        }
+      });
+
+      // --- 5. PitchPad: Rise / Run Slope Calc ---
+      const riseInput = document.getElementById('riseInput');
+      const runInput = document.getElementById('runInput');
+      const calcPitch = document.getElementById('calcPitch');
+      const calcAngle = document.getElementById('calcAngle');
+      const calcSlope = document.getElementById('calcSlope');
+      const calcFactor = document.getElementById('calcFactor');
+
+      function updateSlopeCalc() {
+        const rise = parseFloat(riseInput.value);
+        const run = parseFloat(runInput.value);
+
+        if (Number.isNaN(rise) || Number.isNaN(run) || rise < 0 || run <= 0) {
+          calcPitch.textContent = '--.- / 12';
+          calcAngle.textContent = '--.-°';
+          calcSlope.textContent = '--.-%';
+          calcFactor.textContent = '-.---';
+          return;
+        }
+
+        const ratio = rise / run;
+        const pitch12 = ratio * 12;
+        const angleDeg = (Math.atan(ratio) * 180) / Math.PI;
+        const slopePct = ratio * 100;
+        const rafterFactor = Math.sqrt(1 + ratio * ratio);
+
+        calcPitch.textContent = pitch12.toFixed(1) + ' / 12';
+        calcAngle.textContent = angleDeg.toFixed(1) + '°';
+        calcSlope.textContent = slopePct.toFixed(1) + '%';
+        calcFactor.textContent = rafterFactor.toFixed(3);
+      }
+
+      riseInput.addEventListener('input', updateSlopeCalc);
+      runInput.addEventListener('input', updateSlopeCalc);
+      updateSlopeCalc();
+
+      // --- 6. NFA Vent Calc ---
+      const atticArea = document.getElementById('atticArea');
+      const newVentNfa = document.getElementById('newVentNfa');
+      const codeRatio = document.getElementById('codeRatio');
+      const gableRole = document.getElementById('gableRole');
+      const existingLow = document.getElementById('existingLow');
+      const existingHigh = document.getElementById('existingHigh');
+      const existingGable = document.getElementById('existingGable');
+
+      const appliedRuleBadge = document.getElementById('appliedRuleBadge');
+      const outRule = document.getElementById('outRule');
+      const outTotalReq = document.getElementById('outTotalReq');
+      const outTargetLow = document.getElementById('outTargetLow');
+      const outTargetHigh = document.getElementById('outTargetHigh');
+      const outExisting = document.getElementById('outExisting');
+      const outLowNeeded = document.getElementById('outLowNeeded');
+      const outHighNeeded = document.getElementById('outHighNeeded');
+      const outVentsCount = document.getElementById('outVentsCount');
+      const nfaRuleNote = document.getElementById('nfaRuleNote');
+
+      function numVal(el) {
+        const v = parseFloat(el.value);
+        return Number.isNaN(v) || v < 0 ? 0 : v;
+      }
+
+      function fmt(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function updateNfaCalc() {
+        const area = numVal(atticArea);
+        const ventEach = numVal(newVentNfa);
+        const exLow = numVal(existingLow);
+        const exHigh = numVal(existingHigh);
+        const exGable = numVal(existingGable);
+        const role = gableRole.value;
+        const ratioMode = codeRatio.value;
+
+        const effLow = exLow + (role === 'low' ? exGable : 0);
+        const effHigh = exHigh + (role === 'high' ? exGable : 0);
+        const totalExisting = effLow + effHigh;
+
+        let divisor = 150;
+        if (ratioMode === '300') {
+          divisor = 300;
+        } else if (ratioMode === '150') {
+          divisor = 150;
+        } else {
+          divisor = (effLow > 0 && effHigh > 0) ? 300 : 150;
+        }
+
+        const ruleLabel = '1:' + divisor;
+        const totalReq = Math.ceil((area * 144) / divisor);
+
+        let targetLow;
+        let targetHigh;
+        let note = '';
+
+        if (divisor === 300) {
+          targetLow = Math.ceil(totalReq / 2);
+          targetHigh = Math.ceil(totalReq / 2);
+          note = 'Balanced 1:300 rule: 50% intake (low) and 50% exhaust (high).';
+        } else {
+          if (effLow > 0 && effHigh === 0) {
+            targetLow = totalReq;
+            targetHigh = 0;
+            note = '1:150 rule applied (all low/intake only). Add high vents to qualify for 1:300.';
+          } else if (effHigh > 0 && effLow === 0) {
+            targetLow = 0;
+            targetHigh = totalReq;
+            note = '1:150 rule applied (all high/exhaust only). Add low vents to qualify for 1:300.';
+          } else {
+            targetLow = Math.ceil(totalReq / 2);
+            targetHigh = Math.ceil(totalReq / 2);
+            note = '1:150 rule applied. Showing a 50/50 split target.';
+          }
+        }
+
+        if (role === 'none' && exGable > 0) {
+          note += ' Existing gable NFA is ignored until assigned a LOW or HIGH role.';
+        }
+
+        const lowNeeded = Math.max(0, targetLow - effLow);
+        const highNeeded = Math.max(0, targetHigh - effHigh);
+
+        const lowVents = (ventEach > 0 && lowNeeded > 0) ? Math.ceil(lowNeeded / ventEach) : 0;
+        const highVents = (ventEach > 0 && highNeeded > 0) ? Math.ceil(highNeeded / ventEach) : 0;
+
+        appliedRuleBadge.textContent = ruleLabel;
+        outRule.textContent = ruleLabel;
+        outTotalReq.textContent = fmt(totalReq) + ' sq in';
+        outTargetLow.textContent = fmt(targetLow) + ' sq in';
+        outTargetHigh.textContent = fmt(targetHigh) + ' sq in';
+        outExisting.textContent = fmt(totalExisting) + ' sq in';
+
+        if (lowNeeded === 0) {
+          outLowNeeded.textContent = 'Good ✓';
+          outLowNeeded.className = 'v status-good';
+        } else {
+          outLowNeeded.textContent = '+' + fmt(lowNeeded) + ' sq in';
+          outLowNeeded.className = 'v status-short';
+        }
+
+        if (highNeeded === 0) {
+          outHighNeeded.textContent = 'Good ✓';
+          outHighNeeded.className = 'v status-good';
+        } else {
+          outHighNeeded.textContent = '+' + fmt(highNeeded) + ' sq in';
+          outHighNeeded.className = 'v status-short';
+        }
+
+        outVentsCount.textContent = lowVents + ' Low / ' + highVents + ' High';
+        nfaRuleNote.textContent = note;
+      }
+
+      [atticArea, newVentNfa, codeRatio, gableRole, existingLow, existingHigh, existingGable].forEach((el) => {
+        el.addEventListener('input', updateNfaCalc);
+        el.addEventListener('change', updateNfaCalc);
+      });
+      updateNfaCalc();
+    })();
+  </script>
+</body>
+</html>
