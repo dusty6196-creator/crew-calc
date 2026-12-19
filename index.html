@@ -169,7 +169,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: #0b1222;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -182,11 +182,12 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 10px 12px;
+      padding: 10px 6px;
       border-radius: 9px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
@@ -1420,6 +1421,403 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
+
+    /* --- BAS Tab --- */
+    #panelBas {
+      gap: 22px;
+    }
+
+    body.bas-active {
+      padding-bottom: calc(132px + var(--safe-bottom));
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .story-btn {
+      appearance: none;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      min-height: 54px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .story-btn .st-lbl {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .story-btn .st-n {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .story-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #dcfce7;
+    }
+
+    .story-btn.active .st-n {
+      color: var(--accent);
+    }
+
+    .bas-badge-slate {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.25);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bas-tip-amber {
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      margin-top: 10px;
+    }
+
+    .bas-tip-amber.hidden {
+      display: none;
+    }
+
+    .bas-warn-badge {
+      display: none;
+      margin-left: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      vertical-align: middle;
+    }
+
+    .bas-warn-badge.visible {
+      display: inline-block;
+    }
+
+    .bas-main-box {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .bas-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bas-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .bas-inline-out {
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bas-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .bas-row {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bas-row-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bas-row-head select {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 32px 10px 10px;
+      font-size: 14px;
+      background-color: var(--card);
+    }
+
+    .bas-row input[type="number"] {
+      min-height: 44px;
+      padding: 10px;
+      font-size: 15px;
+      background: var(--card);
+    }
+
+    .bas-add-btn {
+      width: 100%;
+      margin-top: 12px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bas-add-btn-blue {
+      border: 1px dashed rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.1);
+      color: #93c5fd;
+    }
+
+    .bas-add-btn-amber {
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+    }
+
+    .bas-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bas-pill-toggle {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      min-width: 132px;
+    }
+
+    .bas-pill-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .bas-pill-btn.active {
+      background: #d97706;
+      color: #fffbeb;
+    }
+
+    .kw-status-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .kw-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .kw-pill.active-uncond {
+      border-color: #64748b;
+      background: rgba(100, 116, 139, 0.25);
+      color: #f1f5f9;
+    }
+
+    .kw-pill.active-in {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: #dcfce7;
+    }
+
+    .kw-sub-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .kw-sub-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--amber);
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .kw-row-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kw-row-readout {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fcd34d;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+    }
+
+    .kw-row-readout.pos {
+      color: #86efac;
+    }
+
+    .kw-row-readout.neg {
+      color: #fca5a5;
+    }
+
+    .kw-row-readout.zero {
+      color: var(--muted);
+    }
+
+    .bas-utility-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .bas-utility-row input[type="number"] {
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .btn-reset-job {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-reset-job.confirming {
+      border-color: var(--danger);
+      background: rgba(127, 29, 29, 0.55);
+      color: #fecaca;
+    }
+
+    .bas-bottom-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(11, 18, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .bas-bottom-bar.visible {
+      display: block;
+    }
+
+    .sum-tile.bas-green {
+      background: rgba(20, 83, 45, 0.55);
+      border-color: var(--accent);
+    }
+
+    .sum-tile.bas-green .sum-tile-val,
+    .sum-tile.bas-green .sum-tile-sub {
+      color: #86efac;
+    }
+
+    .sum-tile.bas-amber {
+      background: rgba(120, 53, 15, 0.5);
+      border-color: var(--amber);
+    }
+
+    .sum-tile.bas-amber .sum-tile-val,
+    .sum-tile.bas-amber .sum-tile-sub {
+      color: #fde68a;
+    }
+
+    .sum-tile.bas-red {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: var(--danger);
+    }
+
+    .sum-tile.bas-red .sum-tile-val {
+      color: #fca5a5;
+    }
+
+    .sum-tile.bas-red .sum-tile-sub {
+      color: #fdba74;
+    }
   </style>
 </head>
 <body>
@@ -1445,7 +1843,8 @@
 
       <nav class="tabs" role="tablist" aria-label="Tools">
         <button id="tabBtnPitch" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panelPitch">PitchPad</button>
-        <button id="tabBtnNfa" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelNfa">NFA Vent Calc</button>
+        <button id="tabBtnNfa" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelNfa">NFA Vent</button>
+        <button id="tabBtnBas" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelBas">BAS</button>
       </nav>
     </div>
   </header>
@@ -1667,6 +2066,131 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 3: BAS (Building Airflow Standard) -->
+    <section id="panelBas" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnBas">
+      <!-- Card 1: House Type (Slate) -->
+      <div class="card step-card step-card-slate">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">1</span>
+            <h2 class="step-title">House Type (N-Factor)</h2>
+          </div>
+          <span id="basNBadge" class="bas-badge-slate">N-Factor: 18.5</span>
+        </div>
+        <div class="step-body">
+          <div class="story-grid" role="group" aria-label="Stories above grade">
+            <button class="story-btn active" type="button" data-story="1" data-n="18.5">
+              <span class="st-lbl">1</span>
+              <span class="st-n">18.5</span>
+            </button>
+            <button class="story-btn" type="button" data-story="1.5" data-n="16.7">
+              <span class="st-lbl">1.5</span>
+              <span class="st-n">16.7</span>
+            </button>
+            <button class="story-btn" type="button" data-story="2" data-n="14.8">
+              <span class="st-lbl">2</span>
+              <span class="st-n">14.8</span>
+            </button>
+            <button class="story-btn" type="button" data-story="3" data-n="13">
+              <span class="st-lbl">3</span>
+              <span class="st-n">13.0</span>
+            </button>
+          </div>
+          <p class="field-hint" style="margin-top:10px; margin-bottom:0;">Count stories above grade (don't count basement here).</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Conditioned Volume (Blue) -->
+      <div class="card step-card step-card-blue">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">2</span>
+            <h2 class="step-title">Conditioned Volume</h2>
+          </div>
+          <span class="rule-badge r150">Outer Box</span>
+        </div>
+        <div class="step-body">
+          <p class="field-hint" style="margin-top:0; margin-bottom:10px;">Measure outer dimensions of the conditioned box.</p>
+
+          <div class="bas-main-box">
+            <div class="bas-box-head">
+              <h3 class="bas-box-title">Main House</h3>
+              <span id="basMainVolOut" class="bas-inline-out">Main: — cu ft</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="basMainL">Length (ft)</label>
+                <input id="basMainL" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 30">
+              </div>
+              <div class="field">
+                <label for="basMainW">Width (ft)</label>
+                <input id="basMainW" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 24">
+              </div>
+              <div class="field">
+                <label for="basMainH">Ceiling Ht (ft)</label>
+                <input id="basMainH" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 8">
+              </div>
+              <div class="field">
+                <label for="basMainStories">Stories</label>
+                <input id="basMainStories" type="number" inputmode="decimal" step="any" min="0" value="1">
+              </div>
+            </div>
+            <div id="basCapeTip" class="bas-tip-amber hidden">Outer box rule: keep 1.5 for standard Capes (use 2 only if a full dormer fills out the 2nd floor).</div>
+          </div>
+
+          <div id="basSectionRows" class="bas-rows"></div>
+          <button id="basAddSectionBtn" class="bas-add-btn bas-add-btn-blue" type="button">+ Add Section</button>
+
+          <div class="card-total-bar">
+            <span>Base Volume</span>
+            <strong id="basBaseVolOut">0 cu ft</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Kneewalls & Slopes (Amber) -->
+      <div class="card step-card step-card-amber">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">3</span>
+            <h2 class="step-title">Kneewalls &amp; Slopes</h2>
+          </div>
+          <span class="rule-badge" style="background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.45);">Optional</span>
+        </div>
+        <div class="step-body">
+          <p class="field-hint" style="margin-top:0; margin-bottom:10px;">Optional — leave "No" for a fast outer-box estimate. Tap "Yes" if bringing KW slopes into the boundary.</p>
+
+          <div class="bas-toggle-bar">
+            <span class="micro-label" style="color:var(--text);">Any Kneewalls?</span>
+            <div class="bas-pill-toggle" role="group" aria-label="Any kneewalls">
+              <button id="basKwNoBtn" class="bas-pill-btn active" type="button">No</button>
+              <button id="basKwYesBtn" class="bas-pill-btn" type="button">Yes</button>
+            </div>
+          </div>
+
+          <div id="basKwBody" style="display:none; margin-top:12px;">
+            <p class="field-hint" style="margin-top:0; margin-bottom:8px;">Triangle wedge math: (L × Depth × Ht) ÷ 2 × Qty.</p>
+            <div id="basKwRows" class="bas-rows"></div>
+            <button id="basAddKwBtn" class="bas-add-btn bas-add-btn-amber" type="button">+ Add Kneewall</button>
+          </div>
+
+          <div class="card-total-bar">
+            <span>KW Adjustment<span id="basKwWarnBadge" class="bas-warn-badge">KW exceeds base volume</span></span>
+            <strong id="basKwAdjOut">0 cu ft</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Utility Row -->
+      <div class="bas-utility-row">
+        <div class="field">
+          <label for="basCurrentCfm">Current / Pre CFM50 (optional)</label>
+          <input id="basCurrentCfm" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 720">
+        </div>
+        <button id="basResetBtn" class="btn-reset-job" type="button">Reset Job</button>
+      </div>
+    </section>
   </main>
 
   <!-- Sticky Bottom NFA Summary Bar (NFA Tab Only) -->
@@ -1686,6 +2210,27 @@
         <span class="sum-tile-lbl">Planned NFA</span>
         <span id="barPlannedVal" class="sum-tile-val">0.00</span>
         <span id="barPlannedStatus" class="sum-tile-sub">Short 8.00 sq ft</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom BAS Summary Bar (BAS Tab Only) -->
+  <div id="basBottomBar" class="bas-bottom-bar" role="region" aria-label="BAS Summary">
+    <div class="nfa-bottom-inner">
+      <div class="sum-tile">
+        <span class="sum-tile-lbl">Total Vol</span>
+        <span id="basBarVolVal" class="sum-tile-val">—</span>
+        <span id="basBarVolSub" class="sum-tile-sub">Base</span>
+      </div>
+      <div class="sum-tile">
+        <span class="sum-tile-lbl">BAS</span>
+        <span id="basBarBasVal" class="sum-tile-val">—</span>
+        <span id="basBarBasSub" class="sum-tile-sub">CFM50 · N 18.5</span>
+      </div>
+      <div id="basBarMinTile" class="sum-tile">
+        <span class="sum-tile-lbl">70% Min</span>
+        <span id="basBarMinVal" class="sum-tile-val">—</span>
+        <span id="basBarMinSub" class="sum-tile-sub">Min CFM50</span>
       </div>
     </div>
   </div>
@@ -1748,22 +2293,35 @@
       // --- 3. Tab Switching ---
       const tabBtnPitch = document.getElementById('tabBtnPitch');
       const tabBtnNfa = document.getElementById('tabBtnNfa');
+      const tabBtnBas = document.getElementById('tabBtnBas');
       const panelPitch = document.getElementById('panelPitch');
       const panelNfa = document.getElementById('panelNfa');
+      const panelBas = document.getElementById('panelBas');
       const nfaBottomBar = document.getElementById('nfaBottomBar');
+      const basBottomBar = document.getElementById('basBottomBar');
 
       function switchTab(tab) {
         const isPitch = tab === 'pitch';
+        const isNfa = tab === 'nfa';
+        const isBas = tab === 'bas';
+
         tabBtnPitch.classList.toggle('active', isPitch);
         tabBtnPitch.setAttribute('aria-selected', String(isPitch));
         panelPitch.classList.toggle('active', isPitch);
 
-        tabBtnNfa.classList.toggle('active', !isPitch);
-        tabBtnNfa.setAttribute('aria-selected', String(!isPitch));
-        panelNfa.classList.toggle('active', !isPitch);
+        tabBtnNfa.classList.toggle('active', isNfa);
+        tabBtnNfa.setAttribute('aria-selected', String(isNfa));
+        panelNfa.classList.toggle('active', isNfa);
 
-        nfaBottomBar.classList.toggle('visible', !isPitch);
-        document.body.classList.toggle('nfa-active', !isPitch);
+        tabBtnBas.classList.toggle('active', isBas);
+        tabBtnBas.setAttribute('aria-selected', String(isBas));
+        panelBas.classList.toggle('active', isBas);
+
+        nfaBottomBar.classList.toggle('visible', isNfa);
+        document.body.classList.toggle('nfa-active', isNfa);
+
+        basBottomBar.classList.toggle('visible', isBas);
+        document.body.classList.toggle('bas-active', isBas);
 
         if (!isPitch && typeof stopCamera === 'function') {
           stopCamera();
@@ -1772,6 +2330,7 @@
 
       tabBtnPitch.addEventListener('click', () => switchTab('pitch'));
       tabBtnNfa.addEventListener('click', () => switchTab('nfa'));
+      tabBtnBas.addEventListener('click', () => switchTab('bas'));
 
       // --- 4. PitchPad: Gravity Inclinometer (devicemotion) & Camera Sightline ---
       const modeContactBtn = document.getElementById('modeContactBtn');
@@ -3155,6 +3714,585 @@
       renderGroupRows('gable', gableRowsEl);
       renderPlannedRows();
       updateNfaCalc();
+
+      // --- 7. BAS (Building Airflow Standard) Calculator ---
+      const BAS_N_FACTORS = {
+        '1': 18.5,
+        '1.5': 16.7,
+        '2': 14.8,
+        '3': 13.0
+      };
+
+      const BAS_SECTION_TYPES = [
+        { id: 'addition', label: 'Addition / Bump-out', hasStories: true, hint: '' },
+        { id: 'basement', label: 'Conditioned Basement', hasStories: false, hint: '' },
+        { id: 'cathedral', label: 'Cathedral / Slope', hasStories: false, hint: 'Use avg height = (wall ht + peak ht) ÷ 2' },
+        { id: 'other', label: 'Other Floor', hasStories: true, hint: '' }
+      ];
+
+      const basState = {
+        storyKey: '1',
+        nFactor: 18.5,
+        storiesTouched: false,
+        sections: [],
+        hasKw: false,
+        kneewalls: [],
+        resetConfirming: false,
+        resetTimer: null
+      };
+
+      const basStoryBtns = Array.from(document.querySelectorAll('#panelBas .story-btn'));
+      const basNBadge = document.getElementById('basNBadge');
+      const basMainL = document.getElementById('basMainL');
+      const basMainW = document.getElementById('basMainW');
+      const basMainH = document.getElementById('basMainH');
+      const basMainStories = document.getElementById('basMainStories');
+      const basMainVolOut = document.getElementById('basMainVolOut');
+      const basCapeTip = document.getElementById('basCapeTip');
+      const basSectionRowsEl = document.getElementById('basSectionRows');
+      const basAddSectionBtn = document.getElementById('basAddSectionBtn');
+      const basBaseVolOut = document.getElementById('basBaseVolOut');
+
+      const basKwNoBtn = document.getElementById('basKwNoBtn');
+      const basKwYesBtn = document.getElementById('basKwYesBtn');
+      const basKwBody = document.getElementById('basKwBody');
+      const basKwRowsEl = document.getElementById('basKwRows');
+      const basAddKwBtn = document.getElementById('basAddKwBtn');
+      const basKwAdjOut = document.getElementById('basKwAdjOut');
+      const basKwWarnBadge = document.getElementById('basKwWarnBadge');
+
+      const basCurrentCfm = document.getElementById('basCurrentCfm');
+      const basResetBtn = document.getElementById('basResetBtn');
+
+      const basBarVolVal = document.getElementById('basBarVolVal');
+      const basBarVolSub = document.getElementById('basBarVolSub');
+      const basBarBasVal = document.getElementById('basBarBasVal');
+      const basBarBasSub = document.getElementById('basBarBasSub');
+      const basBarMinTile = document.getElementById('basBarMinTile');
+      const basBarMinVal = document.getElementById('basBarMinVal');
+      const basBarMinSub = document.getElementById('basBarMinSub');
+
+      function fmtInt(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function setBasStory(storyKey) {
+        basState.storyKey = storyKey;
+        basState.nFactor = BAS_N_FACTORS[storyKey] || 18.5;
+
+        basStoryBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.story === storyKey);
+        });
+
+        basNBadge.textContent = 'N-Factor: ' + basState.nFactor.toFixed(1);
+        basCapeTip.classList.toggle('hidden', storyKey !== '1.5');
+
+        if (!basState.storiesTouched) {
+          basMainStories.value = storyKey;
+        }
+
+        updateBasCalc();
+      }
+
+      basStoryBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setBasStory(btn.dataset.story));
+      });
+
+      basMainStories.addEventListener('input', () => {
+        basState.storiesTouched = true;
+        updateBasCalc();
+      });
+
+      function calcBasSectionVol(sec) {
+        const l = toNonNeg(sec.l);
+        const w = toNonNeg(sec.w);
+        const h = toNonNeg(sec.h);
+        const meta = BAS_SECTION_TYPES.find((t) => t.id === sec.type) || BAS_SECTION_TYPES[0];
+        const st = meta.hasStories ? toNonNeg(sec.stories) : 1;
+        return l * w * h * st;
+      }
+
+      function renderBasSections() {
+        basSectionRowsEl.innerHTML = '';
+        basState.sections.forEach((sec, idx) => {
+          const meta = BAS_SECTION_TYPES.find((t) => t.id === sec.type) || BAS_SECTION_TYPES[0];
+          const rowEl = document.createElement('div');
+          rowEl.className = 'bas-row';
+
+          // Header: Section Type dropdown + remove button
+          const headEl = document.createElement('div');
+          headEl.className = 'bas-row-head';
+
+          const sel = document.createElement('select');
+          sel.setAttribute('aria-label', 'Section type');
+          BAS_SECTION_TYPES.forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = t.label;
+            if (t.id === sec.type) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', () => {
+            sec.type = sel.value;
+            const nextMeta = BAS_SECTION_TYPES.find((t) => t.id === sec.type) || BAS_SECTION_TYPES[0];
+            if (nextMeta.hasStories && (sec.stories === '' || toNonNeg(sec.stories) === 0)) {
+              sec.stories = '1';
+            }
+            renderBasSections();
+            updateBasCalc();
+          });
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-remove-row';
+          rmBtn.textContent = '×';
+          rmBtn.setAttribute('aria-label', 'Remove section');
+          rmBtn.addEventListener('click', () => {
+            basState.sections.splice(idx, 1);
+            renderBasSections();
+            updateBasCalc();
+          });
+
+          headEl.appendChild(sel);
+          headEl.appendChild(rmBtn);
+          rowEl.appendChild(headEl);
+
+          // Live section volume readout helper
+          const outEl = document.createElement('span');
+          outEl.className = 'bas-inline-out';
+          outEl.style.marginLeft = 'auto';
+          const refreshSecOut = () => {
+            outEl.textContent = fmtInt(calcBasSectionVol(sec)) + ' cu ft';
+            updateBasCalc();
+          };
+
+          // Dimension grid
+          const grid = document.createElement('div');
+          grid.className = 'field-grid';
+
+          const makeField = (lblText, val, placeholder, onInput) => {
+            const f = document.createElement('div');
+            f.className = 'field';
+            const lbl = document.createElement('label');
+            lbl.textContent = lblText;
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.inputMode = 'decimal';
+            inp.step = 'any';
+            inp.min = '0';
+            inp.placeholder = placeholder;
+            inp.value = val;
+            inp.addEventListener('input', () => {
+              onInput(inp.value);
+              refreshSecOut();
+            });
+            f.appendChild(lbl);
+            f.appendChild(inp);
+            return f;
+          };
+
+          grid.appendChild(makeField('Length (ft)', sec.l, '0', (v) => { sec.l = v; }));
+          grid.appendChild(makeField('Width (ft)', sec.w, '0', (v) => { sec.w = v; }));
+          const hLabel = sec.type === 'cathedral' ? 'Avg Ht (ft)' : 'Height (ft)';
+          grid.appendChild(makeField(hLabel, sec.h, '0', (v) => { sec.h = v; }));
+
+          if (meta.hasStories) {
+            grid.appendChild(makeField('Stories', sec.stories, '1', (v) => { sec.stories = v; }));
+          }
+
+          rowEl.appendChild(grid);
+
+          if (meta.hint) {
+            const hint = document.createElement('div');
+            hint.className = 'field-hint';
+            hint.style.marginTop = '0';
+            hint.textContent = meta.hint;
+            rowEl.appendChild(hint);
+          }
+
+          const foot = document.createElement('div');
+          foot.style.display = 'flex';
+          foot.style.justifyContent = 'flex-end';
+          outEl.textContent = fmtInt(calcBasSectionVol(sec)) + ' cu ft';
+          foot.appendChild(outEl);
+          rowEl.appendChild(foot);
+
+          basSectionRowsEl.appendChild(rowEl);
+        });
+      }
+
+      basAddSectionBtn.addEventListener('click', () => {
+        basState.sections.push({
+          type: 'addition',
+          l: '',
+          w: '',
+          h: '',
+          stories: '1'
+        });
+        renderBasSections();
+        updateBasCalc();
+      });
+
+      function calcKwRowAdj(kw) {
+        const l = toNonNeg(kw.l);
+        const d = toNonNeg(kw.d);
+        const h = toNonNeg(kw.h);
+        const q = Math.max(1, toNonNeg(kw.qty) || 1);
+        const wedge = ((l * d * h) / 2) * q;
+        if (kw.status === 'in_boundary') return wedge;
+        if (kw.subtract) return -wedge;
+        return 0;
+      }
+
+      function renderBasKneewalls() {
+        basKwRowsEl.innerHTML = '';
+        basState.kneewalls.forEach((kw, idx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'bas-row';
+
+          // Status pills + remove button
+          const topRow = document.createElement('div');
+          topRow.style.display = 'flex';
+          topRow.style.alignItems = 'center';
+          topRow.style.gap = '6px';
+
+          const pillsWrap = document.createElement('div');
+          pillsWrap.className = 'kw-status-pills';
+          pillsWrap.style.flex = '1';
+
+          const uncondBtn = document.createElement('button');
+          uncondBtn.type = 'button';
+          uncondBtn.className = 'kw-pill' + (kw.status === 'unconditioned' ? ' active-uncond' : '');
+          uncondBtn.textContent = 'Unconditioned (0)';
+
+          const inBtn = document.createElement('button');
+          inBtn.type = 'button';
+          inBtn.className = 'kw-pill' + (kw.status === 'in_boundary' ? ' active-in' : '');
+          inBtn.textContent = 'Slopes In Boundary (+)';
+
+          uncondBtn.addEventListener('click', () => {
+            kw.status = 'unconditioned';
+            renderBasKneewalls();
+            updateBasCalc();
+          });
+          inBtn.addEventListener('click', () => {
+            kw.status = 'in_boundary';
+            renderBasKneewalls();
+            updateBasCalc();
+          });
+
+          pillsWrap.appendChild(uncondBtn);
+          pillsWrap.appendChild(inBtn);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-remove-row';
+          rmBtn.textContent = '×';
+          rmBtn.setAttribute('aria-label', 'Remove kneewall');
+          rmBtn.addEventListener('click', () => {
+            basState.kneewalls.splice(idx, 1);
+            if (basState.kneewalls.length === 0) {
+              setBasHasKw(false);
+            } else {
+              renderBasKneewalls();
+              updateBasCalc();
+            }
+          });
+
+          topRow.appendChild(pillsWrap);
+          topRow.appendChild(rmBtn);
+          rowEl.appendChild(topRow);
+
+          const readoutEl = document.createElement('span');
+          readoutEl.className = 'kw-row-readout';
+          const refreshKwOut = () => {
+            const adj = calcKwRowAdj(kw);
+            if (kw.status === 'unconditioned' && !kw.subtract) {
+              readoutEl.textContent = '0 cu ft (baseline)';
+              readoutEl.className = 'kw-row-readout zero';
+            } else if (adj > 0) {
+              readoutEl.textContent = '+' + fmtInt(adj) + ' cu ft';
+              readoutEl.className = 'kw-row-readout pos';
+            } else if (adj < 0) {
+              readoutEl.textContent = '−' + fmtInt(Math.abs(adj)) + ' cu ft';
+              readoutEl.className = 'kw-row-readout neg';
+            } else {
+              readoutEl.textContent = '0 cu ft';
+              readoutEl.className = 'kw-row-readout zero';
+            }
+            updateBasCalc();
+          };
+
+          // Subtract checkbox (only when Unconditioned is active)
+          if (kw.status === 'unconditioned') {
+            const chkLbl = document.createElement('label');
+            chkLbl.className = 'kw-sub-check';
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = Boolean(kw.subtract);
+            chk.addEventListener('change', () => {
+              kw.subtract = chk.checked;
+              refreshKwOut();
+            });
+            const chkTxt = document.createElement('span');
+            chkTxt.textContent = 'Subtract (−) — only if Main House uses 2 stories';
+            chkLbl.appendChild(chk);
+            chkLbl.appendChild(chkTxt);
+            rowEl.appendChild(chkLbl);
+          }
+
+          // Dimension inputs: L, Depth, Height
+          const grid = document.createElement('div');
+          grid.className = 'field-grid';
+          grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+
+          const makeKwField = (lblText, val, placeholder, onInput) => {
+            const f = document.createElement('div');
+            f.className = 'field';
+            const lbl = document.createElement('label');
+            lbl.textContent = lblText;
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.inputMode = 'decimal';
+            inp.step = 'any';
+            inp.min = '0';
+            inp.placeholder = placeholder;
+            inp.value = val;
+            inp.addEventListener('input', () => {
+              onInput(inp.value);
+              refreshKwOut();
+            });
+            f.appendChild(lbl);
+            f.appendChild(inp);
+            return f;
+          };
+
+          grid.appendChild(makeKwField('Length (ft)', kw.l, '0', (v) => { kw.l = v; }));
+          grid.appendChild(makeKwField('Depth to Eave', kw.d, '0', (v) => { kw.d = v; }));
+          grid.appendChild(makeKwField('KW Height (ft)', kw.h, '0', (v) => { kw.h = v; }));
+          rowEl.appendChild(grid);
+
+          // Qty stepper (default 2, min 1) + live readout
+          const foot = document.createElement('div');
+          foot.className = 'kw-row-foot';
+
+          const qtyWrap = document.createElement('div');
+          qtyWrap.style.display = 'inline-flex';
+          qtyWrap.style.alignItems = 'center';
+          qtyWrap.style.gap = '8px';
+
+          const qtyLbl = document.createElement('span');
+          qtyLbl.className = 'micro-label';
+          qtyLbl.textContent = 'Qty';
+
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.setAttribute('aria-label', 'Decrease kneewall quantity');
+          const qInp = document.createElement('input');
+          qInp.type = 'number';
+          qInp.inputMode = 'decimal';
+          qInp.step = 'any';
+          qInp.min = '1';
+          qInp.value = String(kw.qty);
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.setAttribute('aria-label', 'Increase kneewall quantity');
+
+          minus.addEventListener('click', () => {
+            kw.qty = Math.max(1, (toNonNeg(kw.qty) || 1) - 1);
+            qInp.value = String(kw.qty);
+            refreshKwOut();
+          });
+          plus.addEventListener('click', () => {
+            kw.qty = (toNonNeg(kw.qty) || 1) + 1;
+            qInp.value = String(kw.qty);
+            refreshKwOut();
+          });
+          qInp.addEventListener('input', () => {
+            const parsed = parseFloat(qInp.value);
+            kw.qty = Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+            refreshKwOut();
+          });
+
+          stepper.appendChild(minus);
+          stepper.appendChild(qInp);
+          stepper.appendChild(plus);
+          qtyWrap.appendChild(qtyLbl);
+          qtyWrap.appendChild(stepper);
+
+          foot.appendChild(qtyWrap);
+          foot.appendChild(readoutEl);
+          rowEl.appendChild(foot);
+
+          basKwRowsEl.appendChild(rowEl);
+          refreshKwOut();
+        });
+      }
+
+      function setBasHasKw(yes) {
+        basState.hasKw = yes;
+        basKwNoBtn.classList.toggle('active', !yes);
+        basKwYesBtn.classList.toggle('active', yes);
+        basKwBody.style.display = yes ? 'block' : 'none';
+        if (yes && basState.kneewalls.length === 0) {
+          basState.kneewalls.push({
+            status: 'unconditioned',
+            subtract: false,
+            l: '',
+            d: '',
+            h: '',
+            qty: 2
+          });
+        }
+        if (yes) renderBasKneewalls();
+        updateBasCalc();
+      }
+
+      basKwNoBtn.addEventListener('click', () => setBasHasKw(false));
+      basKwYesBtn.addEventListener('click', () => setBasHasKw(true));
+
+      basAddKwBtn.addEventListener('click', () => {
+        basState.kneewalls.push({
+          status: 'unconditioned',
+          subtract: false,
+          l: '',
+          d: '',
+          h: '',
+          qty: 2
+        });
+        renderBasKneewalls();
+        updateBasCalc();
+      });
+
+      function updateBasCalc() {
+        const mainL = toNonNeg(basMainL.value);
+        const mainW = toNonNeg(basMainW.value);
+        const mainH = toNonNeg(basMainH.value);
+        const mainSt = toNonNeg(basMainStories.value);
+
+        const mainReady = mainL > 0 && mainW > 0 && mainH > 0;
+        const mainVol = mainL * mainW * mainH * mainSt;
+        basMainVolOut.textContent = mainReady ? 'Main: ' + fmtInt(mainVol) + ' cu ft' : 'Main: — cu ft';
+
+        const sectionsVol = basState.sections.reduce((sum, s) => sum + calcBasSectionVol(s), 0);
+        const baseVol = mainVol + sectionsVol;
+        basBaseVolOut.textContent = fmtInt(baseVol) + ' cu ft';
+
+        const kwAdj = basState.hasKw
+          ? basState.kneewalls.reduce((sum, k) => sum + calcKwRowAdj(k), 0)
+          : 0;
+
+        if (kwAdj > 0) {
+          basKwAdjOut.textContent = '+' + fmtInt(kwAdj) + ' cu ft';
+          basKwAdjOut.style.color = '#86efac';
+        } else if (kwAdj < 0) {
+          basKwAdjOut.textContent = '−' + fmtInt(Math.abs(kwAdj)) + ' cu ft';
+          basKwAdjOut.style.color = '#fca5a5';
+        } else {
+          basKwAdjOut.textContent = '0 cu ft';
+          basKwAdjOut.style.color = '#fcd34d';
+        }
+
+        const rawTotalVol = baseVol + kwAdj;
+        const kwExceeds = rawTotalVol < 0;
+        basKwWarnBadge.classList.toggle('visible', kwExceeds);
+        const totalVol = Math.max(0, rawTotalVol);
+
+        const nFactor = basState.nFactor;
+        basBarBasSub.textContent = 'CFM50 · N ' + nFactor.toFixed(1);
+
+        if (!mainReady) {
+          basBarVolVal.textContent = '—';
+          basBarVolSub.textContent = 'Base';
+          basBarBasVal.textContent = '—';
+          basBarMinVal.textContent = '—';
+          basBarMinSub.textContent = 'Min CFM50';
+          basBarMinTile.className = 'sum-tile';
+          return;
+        }
+
+        const basCfm = (totalVol * 0.35 / 60) * nFactor;
+        const min70 = basCfm * 0.70;
+
+        basBarVolVal.textContent = fmtInt(totalVol);
+        if (kwAdj > 0) {
+          basBarVolSub.textContent = '+' + fmtInt(kwAdj) + ' KW';
+        } else if (kwAdj < 0) {
+          basBarVolSub.textContent = '−' + fmtInt(Math.abs(kwAdj)) + ' KW';
+        } else {
+          basBarVolSub.textContent = 'Base';
+        }
+
+        basBarBasVal.textContent = fmtInt(basCfm);
+        basBarMinVal.textContent = fmtInt(min70);
+
+        const rawCur = basCurrentCfm.value.trim();
+        if (rawCur === '') {
+          basBarMinTile.className = 'sum-tile';
+          basBarMinSub.textContent = 'Min CFM50';
+          return;
+        }
+
+        const curVal = parseFloat(rawCur);
+        if (Number.isNaN(curVal) || curVal < 0) {
+          basBarMinTile.className = 'sum-tile';
+          basBarMinSub.textContent = 'Min CFM50';
+          return;
+        }
+
+        if (curVal >= min70 * 1.10) {
+          basBarMinTile.className = 'sum-tile bas-green';
+          basBarMinSub.textContent = '+' + fmtInt(curVal - min70) + ' over min';
+        } else if (curVal >= min70) {
+          basBarMinTile.className = 'sum-tile bas-amber';
+          basBarMinSub.textContent = 'Close — +' + fmtInt(curVal - min70);
+        } else {
+          basBarMinTile.className = 'sum-tile bas-red';
+          basBarMinSub.textContent = 'BELOW by ' + fmtInt(min70 - curVal);
+        }
+      }
+
+      [basMainL, basMainW, basMainH, basCurrentCfm].forEach((el) => {
+        el.addEventListener('input', updateBasCalc);
+        el.addEventListener('change', updateBasCalc);
+      });
+
+      function clearResetConfirm() {
+        basState.resetConfirming = false;
+        basResetBtn.textContent = 'Reset Job';
+        basResetBtn.classList.remove('confirming');
+        if (basState.resetTimer !== null) {
+          clearTimeout(basState.resetTimer);
+          basState.resetTimer = null;
+        }
+      }
+
+      basResetBtn.addEventListener('click', () => {
+        if (!basState.resetConfirming) {
+          basState.resetConfirming = true;
+          basResetBtn.textContent = 'Confirm Reset?';
+          basResetBtn.classList.add('confirming');
+          basState.resetTimer = setTimeout(clearResetConfirm, 4000);
+          return;
+        }
+        clearResetConfirm();
+        basMainL.value = '';
+        basMainW.value = '';
+        basMainH.value = '';
+        basCurrentCfm.value = '';
+        basState.storiesTouched = false;
+        basState.sections = [];
+        basState.kneewalls = [];
+        renderBasSections();
+        setBasHasKw(false);
+        setBasStory('1');
+      });
+
+      setBasStory('1');
     })();
   </script>
 </body>
