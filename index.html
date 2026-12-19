@@ -2136,7 +2136,7 @@
                 <input id="basMainStories" type="number" inputmode="decimal" step="any" min="0" value="1">
               </div>
             </div>
-            <div id="basCapeTip" class="bas-tip-amber hidden">Outer box rule: keep 1.5 for standard Capes (use 2 only if a full dormer fills out the 2nd floor).</div>
+            <div id="basCapeTip" class="bas-tip-amber hidden">Cape tip: keep 1.5 for standard Capes (bump to 1.8–2 only if big dormers fill out the 2nd floor).</div>
           </div>
 
           <div id="basSectionRows" class="bas-rows"></div>
@@ -2149,34 +2149,33 @@
         </div>
       </div>
 
-      <!-- Card 3: Kneewalls & Slopes (Amber) -->
+      <!-- Card 3: Kneewalls (Amber) -->
       <div class="card step-card step-card-amber">
         <div class="step-head">
           <div class="step-title-wrap">
             <span class="step-num">3</span>
-            <h2 class="step-title">Kneewalls &amp; Slopes</h2>
+            <h2 class="step-title">Kneewall Slopes Into Thermal Boundary?</h2>
           </div>
           <span class="rule-badge" style="background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.45);">Optional</span>
         </div>
         <div class="step-body">
-          <p class="field-hint" style="margin-top:0; margin-bottom:10px;">Optional — leave "No" for a fast outer-box estimate. Tap "Yes" if bringing KW slopes into the boundary.</p>
-
           <div class="bas-toggle-bar">
-            <span class="micro-label" style="color:var(--text);">Any Kneewalls?</span>
-            <div class="bas-pill-toggle" role="group" aria-label="Any kneewalls">
+            <span class="micro-label" style="color:var(--text);">Include KW Slopes?</span>
+            <div class="bas-pill-toggle" role="group" aria-label="Kneewall slopes into thermal boundary">
               <button id="basKwNoBtn" class="bas-pill-btn active" type="button">No</button>
               <button id="basKwYesBtn" class="bas-pill-btn" type="button">Yes</button>
             </div>
           </div>
+          <p class="field-hint" style="margin-top:8px; margin-bottom:0;">Leave "No" if kneewalls stay unconditioned (1.5 already accounts for them).</p>
 
           <div id="basKwBody" style="display:none; margin-top:12px;">
-            <p class="field-hint" style="margin-top:0; margin-bottom:8px;">Triangle wedge math: (L × Depth × Ht) ÷ 2 × Qty.</p>
+            <p class="field-hint" style="margin-top:0; margin-bottom:8px;">Adds triangle wedge volume: (L × Depth × Ht) ÷ 2 × Qty.</p>
             <div id="basKwRows" class="bas-rows"></div>
             <button id="basAddKwBtn" class="bas-add-btn bas-add-btn-amber" type="button">+ Add Kneewall</button>
           </div>
 
           <div class="card-total-bar">
-            <span>KW Adjustment<span id="basKwWarnBadge" class="bas-warn-badge">KW exceeds base volume</span></span>
+            <span>KW Volume Added</span>
             <strong id="basKwAdjOut">0 cu ft</strong>
           </div>
         </div>
@@ -3759,7 +3758,6 @@
       const basKwRowsEl = document.getElementById('basKwRows');
       const basAddKwBtn = document.getElementById('basAddKwBtn');
       const basKwAdjOut = document.getElementById('basKwAdjOut');
-      const basKwWarnBadge = document.getElementById('basKwWarnBadge');
 
       const basCurrentCfm = document.getElementById('basCurrentCfm');
       const basResetBtn = document.getElementById('basResetBtn');
@@ -3938,10 +3936,7 @@
         const d = toNonNeg(kw.d);
         const h = toNonNeg(kw.h);
         const q = Math.max(1, toNonNeg(kw.qty) || 1);
-        const wedge = ((l * d * h) / 2) * q;
-        if (kw.status === 'in_boundary') return wedge;
-        if (kw.subtract) return -wedge;
-        return 0;
+        return ((l * d * h) / 2) * q;
       }
 
       function renderBasKneewalls() {
@@ -3950,43 +3945,23 @@
           const rowEl = document.createElement('div');
           rowEl.className = 'bas-row';
 
-          // Status pills + remove button
+          // Compact row header + remove button
           const topRow = document.createElement('div');
           topRow.style.display = 'flex';
           topRow.style.alignItems = 'center';
+          topRow.style.justifyContent = 'space-between';
           topRow.style.gap = '6px';
 
-          const pillsWrap = document.createElement('div');
-          pillsWrap.className = 'kw-status-pills';
-          pillsWrap.style.flex = '1';
-
-          const uncondBtn = document.createElement('button');
-          uncondBtn.type = 'button';
-          uncondBtn.className = 'kw-pill' + (kw.status === 'unconditioned' ? ' active-uncond' : '');
-          uncondBtn.textContent = 'Unconditioned (0)';
-
-          const inBtn = document.createElement('button');
-          inBtn.type = 'button';
-          inBtn.className = 'kw-pill' + (kw.status === 'in_boundary' ? ' active-in' : '');
-          inBtn.textContent = 'Slopes In Boundary (+)';
-
-          uncondBtn.addEventListener('click', () => {
-            kw.status = 'unconditioned';
-            renderBasKneewalls();
-            updateBasCalc();
-          });
-          inBtn.addEventListener('click', () => {
-            kw.status = 'in_boundary';
-            renderBasKneewalls();
-            updateBasCalc();
-          });
-
-          pillsWrap.appendChild(uncondBtn);
-          pillsWrap.appendChild(inBtn);
+          const rowTitle = document.createElement('span');
+          rowTitle.className = 'micro-label';
+          rowTitle.style.color = '#fde68a';
+          rowTitle.textContent = 'Kneewall ' + (idx + 1);
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
           rmBtn.className = 'btn-remove-row';
+          rmBtn.style.height = '34px';
+          rmBtn.style.width = '34px';
           rmBtn.textContent = '×';
           rmBtn.setAttribute('aria-label', 'Remove kneewall');
           rmBtn.addEventListener('click', () => {
@@ -3999,47 +3974,17 @@
             }
           });
 
-          topRow.appendChild(pillsWrap);
+          topRow.appendChild(rowTitle);
           topRow.appendChild(rmBtn);
           rowEl.appendChild(topRow);
 
           const readoutEl = document.createElement('span');
-          readoutEl.className = 'kw-row-readout';
+          readoutEl.className = 'kw-row-readout pos';
           const refreshKwOut = () => {
             const adj = calcKwRowAdj(kw);
-            if (kw.status === 'unconditioned' && !kw.subtract) {
-              readoutEl.textContent = '0 cu ft (baseline)';
-              readoutEl.className = 'kw-row-readout zero';
-            } else if (adj > 0) {
-              readoutEl.textContent = '+' + fmtInt(adj) + ' cu ft';
-              readoutEl.className = 'kw-row-readout pos';
-            } else if (adj < 0) {
-              readoutEl.textContent = '−' + fmtInt(Math.abs(adj)) + ' cu ft';
-              readoutEl.className = 'kw-row-readout neg';
-            } else {
-              readoutEl.textContent = '0 cu ft';
-              readoutEl.className = 'kw-row-readout zero';
-            }
+            readoutEl.textContent = '+' + fmtInt(adj) + ' cu ft';
             updateBasCalc();
           };
-
-          // Subtract checkbox (only when Unconditioned is active)
-          if (kw.status === 'unconditioned') {
-            const chkLbl = document.createElement('label');
-            chkLbl.className = 'kw-sub-check';
-            const chk = document.createElement('input');
-            chk.type = 'checkbox';
-            chk.checked = Boolean(kw.subtract);
-            chk.addEventListener('change', () => {
-              kw.subtract = chk.checked;
-              refreshKwOut();
-            });
-            const chkTxt = document.createElement('span');
-            chkTxt.textContent = 'Subtract (−) — only if Main House uses 2 stories';
-            chkLbl.appendChild(chk);
-            chkLbl.appendChild(chkTxt);
-            rowEl.appendChild(chkLbl);
-          }
 
           // Dimension inputs: L, Depth, Height
           const grid = document.createElement('div');
@@ -4068,7 +4013,7 @@
           };
 
           grid.appendChild(makeKwField('Length (ft)', kw.l, '0', (v) => { kw.l = v; }));
-          grid.appendChild(makeKwField('Depth to Eave', kw.d, '0', (v) => { kw.d = v; }));
+          grid.appendChild(makeKwField('Depth to Eave (ft)', kw.d, '0', (v) => { kw.d = v; }));
           grid.appendChild(makeKwField('KW Height (ft)', kw.h, '0', (v) => { kw.h = v; }));
           rowEl.appendChild(grid);
 
@@ -4139,14 +4084,7 @@
         basKwYesBtn.classList.toggle('active', yes);
         basKwBody.style.display = yes ? 'block' : 'none';
         if (yes && basState.kneewalls.length === 0) {
-          basState.kneewalls.push({
-            status: 'unconditioned',
-            subtract: false,
-            l: '',
-            d: '',
-            h: '',
-            qty: 2
-          });
+          basState.kneewalls.push({ l: '', d: '', h: '', qty: 2 });
         }
         if (yes) renderBasKneewalls();
         updateBasCalc();
@@ -4156,14 +4094,7 @@
       basKwYesBtn.addEventListener('click', () => setBasHasKw(true));
 
       basAddKwBtn.addEventListener('click', () => {
-        basState.kneewalls.push({
-          status: 'unconditioned',
-          subtract: false,
-          l: '',
-          d: '',
-          h: '',
-          qty: 2
-        });
+        basState.kneewalls.push({ l: '', d: '', h: '', qty: 2 });
         renderBasKneewalls();
         updateBasCalc();
       });
@@ -4186,22 +4117,15 @@
           ? basState.kneewalls.reduce((sum, k) => sum + calcKwRowAdj(k), 0)
           : 0;
 
-        if (kwAdj > 0) {
+        if (basState.hasKw && kwAdj > 0) {
           basKwAdjOut.textContent = '+' + fmtInt(kwAdj) + ' cu ft';
           basKwAdjOut.style.color = '#86efac';
-        } else if (kwAdj < 0) {
-          basKwAdjOut.textContent = '−' + fmtInt(Math.abs(kwAdj)) + ' cu ft';
-          basKwAdjOut.style.color = '#fca5a5';
         } else {
           basKwAdjOut.textContent = '0 cu ft';
           basKwAdjOut.style.color = '#fcd34d';
         }
 
-        const rawTotalVol = baseVol + kwAdj;
-        const kwExceeds = rawTotalVol < 0;
-        basKwWarnBadge.classList.toggle('visible', kwExceeds);
-        const totalVol = Math.max(0, rawTotalVol);
-
+        const totalVol = baseVol + kwAdj;
         const nFactor = basState.nFactor;
         basBarBasSub.textContent = 'CFM50 · N ' + nFactor.toFixed(1);
 
@@ -4219,13 +4143,7 @@
         const min70 = basCfm * 0.70;
 
         basBarVolVal.textContent = fmtInt(totalVol);
-        if (kwAdj > 0) {
-          basBarVolSub.textContent = '+' + fmtInt(kwAdj) + ' KW';
-        } else if (kwAdj < 0) {
-          basBarVolSub.textContent = '−' + fmtInt(Math.abs(kwAdj)) + ' KW';
-        } else {
-          basBarVolSub.textContent = 'Base';
-        }
+        basBarVolSub.textContent = kwAdj > 0 ? '+' + fmtInt(kwAdj) + ' KW' : 'Base';
 
         basBarBasVal.textContent = fmtInt(basCfm);
         basBarMinVal.textContent = fmtInt(min70);
