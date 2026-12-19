@@ -1,12 +1,13 @@
 // Bump this version string whenever you update index.html, manifest.json, or icons.
-const CACHE = 'crew-calc-v6';
+const CACHE = 'crew-calc-v7';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
